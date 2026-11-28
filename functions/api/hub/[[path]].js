@@ -342,6 +342,39 @@ async function dripTick(db, max) {
   return { ok: true, sent, more: more && !stopped && sent < dayLeft, error: stopped || undefined };
 }
 
+// owner, 28 Nov 2026: "a login for Lumi ... not have administrative control ... receive your email ... add to the prospect
+// list while making sure she's not duplicating any". A member sees only mail to or from their own address, can't open
+// sealed files, writes only prospects, tasks, the log and their own drafts, and no one adds a prospect twice.
+const FREE_MAIL = /^(gmail|googlemail|yahoo|hotmail|outlook|aol|icloud|me|mac|live|msn|comcast|verizon|att|sbcglobal|bellsouth|cox|charter|protonmail|proton|ymail|gmx|zoho|mail)\./i;
+const hostOf = u => { try { return new URL(/^https?:/i.test(u) ? u : "https://" + u).hostname.replace(/^www\./, "").toLowerCase(); } catch (e) { return ""; } };
+const ownBox = s => String(s.email || "").toLowerCase();
+function mailIsTheirs(m, s) {
+  const own = ownBox(s); if (!own) return false;
+  const name = own.split("@")[0], from = String(m.from || "").toLowerCase();
+  if (from === own || (from === name && own.endsWith("@packedrabbit.com"))) return true;
+  return [].concat(m.to || [], m.cc || []).some(a => String(a).toLowerCase().includes(own));
+}
+function memberMayWrite(path, data, before, s) {
+  const p = path.split("/");
+  if (p[0] === "contacts" || p[0] === "tasks" || p[0] === "log") return true;
+  if (p[0] === "mail" && p.length === 2) return mailIsTheirs({ ...(before || {}), ...(data || {}) }, s) && (!before || mailIsTheirs(before, s));
+  return false;
+}
+async function findDuplicate(db, path, d) {
+  const email = String(d.email || "").trim().toLowerCase(), dom = email.includes("@") ? email.split("@")[1] : "";
+  const site = hostOf(String(d.website || "")), company = String(d.company || "").trim().toLowerCase();
+  const conds = [], args = [];
+  if (email) { conds.push("lower(json_extract(data, '$.email')) = ?"); args.push(email); }
+  for (const h of new Set([dom, site].filter(x => x && !FREE_MAIL.test(x)))) {
+    conds.push("lower(json_extract(data, '$.email')) LIKE ?"); args.push("%@" + h);
+    conds.push("lower(json_extract(data, '$.website')) LIKE ?"); args.push("%://" + h + "%");
+    conds.push("lower(json_extract(data, '$.website')) LIKE ?"); args.push("%://www." + h + "%");
+  }
+  if (company.length > 3) { conds.push("lower(trim(json_extract(data, '$.company'))) = ?"); args.push(company); }
+  if (!conds.length) return null;
+  return await db.prepare(`SELECT path, json_extract(data, '$.company') AS company, json_extract(data, '$.email') AS email FROM docs WHERE coll = 'contacts' AND path != ? AND (${conds.join(" OR ")}) LIMIT 1`).bind(path, ...args).first();
+}
+
 export async function onRequest({ request, env, params }) {
   const db = env.HUB;
   if (!db) return json({ error: "storage_not_connected" }, 503);
@@ -530,7 +563,13 @@ export async function onRequest({ request, env, params }) {
   if (route === "list") {
     const coll = url.searchParams.get("coll");
     if (!validPath(coll, false)) return json({ error: "bad_path" }, 400);
+    if (s.role === "member" && /^(files|reports)$/.test(coll)) return json({ error: "not_allowed" }, 403);
+    if (s.role === "member" && /^mail\/[^/]+\/parts$/.test(coll)) {
+      const parent = await db.prepare("SELECT data FROM docs WHERE path = ?").bind(coll.split("/").slice(0, 2).join("/")).first("data");
+      if (!parent || !mailIsTheirs(JSON.parse(parent), s)) return json({ docs: [] });
+    }
     const r = await db.prepare("SELECT path, data FROM docs WHERE coll = ?").bind(coll).all();
+    if (s.role === "member" && coll === "mail") r.results = r.results.filter(x => { try { return mailIsTheirs(JSON.parse(x.data), s); } catch (e) { return false; } });
     // 27 Nov 2026: Mail grew past 2,500 records (4 MB) and parsing every one ran the request out of time, so the
     // records go out as stored, each with its id spliced in, without being parsed and rebuilt here.
     const parts = r.results.map(x => {
@@ -546,6 +585,11 @@ export async function onRequest({ request, env, params }) {
     let out = data;
     const curTxt = await db.prepare("SELECT data FROM docs WHERE path = ?").bind(path).first("data");
     const before = curTxt ? JSON.parse(curTxt) : null;
+    if (s.role === "member" && !memberMayWrite(path, data, before, s)) return json({ error: "not_allowed" }, 403);
+    if (!before && /^contacts\/[^/]+$/.test(path) && !(body.force && (s.role === "owner" || s.role === "admin"))) {
+      const dup = await findDuplicate(db, path, data);
+      if (dup) return json({ error: "duplicate", of: dup.path.slice(9), company: dup.company || "", email: dup.email || "" }, 409);
+    }
     if (route === "merge") {
       if (!before) return json({ error: "not_found" }, 404);
       out = { ...before, ...data };
@@ -567,6 +611,7 @@ export async function onRequest({ request, env, params }) {
     await db.batch(stmts);
     return json({ ok: true });
   }
+  if ((route === "bulk" || route === "files/open") && s.role === "member") return json({ error: "not_allowed" }, 403);
   if (route === "bulk" && post) {
     // First-time copy of the records from the old hub; never overwrites.
     const docs = Array.isArray(body.docs) ? body.docs.slice(0, 200) : [];

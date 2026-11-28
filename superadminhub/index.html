@@ -110,11 +110,11 @@ async function api(route,body){
   const r=await fetch("/api/hub/"+route,body?{method:"POST",headers:{"content-type":"application/json","x-hub":"1"},body:JSON.stringify(body),credentials:"same-origin"}:{credentials:"same-origin",cache:"no-store"});
   if(r.status===401&&route!=="login"){S.in=false;gate();throw new SignedOut();}
   let j={};try{j=await r.json();}catch(e){}
-  if(!r.ok){const e=new Error(j.error||("HTTP "+r.status));e.code=j.error;throw e;}
+  if(!r.ok){const e=new Error(j.error||("HTTP "+r.status));e.code=j.error;e.data=j;throw e;}
   return j;
 }
 const list=async coll=>(await api("list?coll="+encodeURIComponent(coll))).docs;
-async function put(path,data){ try{ await api("set",{path,data}); await refresh(path); return true; }catch(e){ if(!(e instanceof SignedOut)) toast("Couldn't save. Check your connection and try again."); return false; } }
+async function put(path,data){ try{ await api("set",{path,data}); await refresh(path); return true; }catch(e){ if(!(e instanceof SignedOut)) toast(e.code==="duplicate"?`Already in Prospects: ${(e.data&&e.data.company)||""} (${(e.data&&e.data.of)||""}). Open that record instead of adding a new one.`:e.code==="not_allowed"?"Your role can't change that.":"Couldn't save. Check your connection and try again."); return false; } }
 async function merge(path,data){ await api("merge",{path,data}); await refresh(path); }
 async function refresh(path){ const c=path.split("/")[0]; if(path.split("/").length>2) return; await loadColl(c); }
 async function loadColl(c){
