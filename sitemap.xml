@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://packedrabbit.com/</loc><lastmod>2026-11-26T23:23:05Z</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://packedrabbit.com/app/</loc><lastmod>2026-11-28</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://packedrabbit.com/app/</loc><lastmod>2026-11-29</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
   <url><loc>https://packedrabbit.com/answers/</loc><lastmod>2026-11-27T01:45:38Z</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://packedrabbit.com/videos/</loc><lastmod>2026-11-28T16:25:50Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://packedrabbit.com/videos/</loc><lastmod>2026-11-29T14:40:31Z</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
   <url><loc>https://packedrabbit.com/answers/book-ahead</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/binding</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/wont-take</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -132,7 +132,7 @@
   <url><loc>https://packedrabbit.com/answers/drive-hours</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/heat-move</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/lifting</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://packedrabbit.com/answers/holiday-decorations</loc><lastmod>2026-11-28T16:25:50Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://packedrabbit.com/answers/holiday-decorations</loc><lastmod>2026-11-29T14:40:31Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/storage-climate</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/wear-and-tear</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/answers/spongy-moth</loc><lastmod>2026-11-26T16:42:36Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
@@ -351,6 +351,6 @@
   <url><loc>https://packedrabbit.com/business/property-managers</loc><lastmod>2026-11-25T20:56:47Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/business/relocation</loc><lastmod>2026-11-25T20:56:47Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://packedrabbit.com/business/services</loc><lastmod>2026-11-25T20:56:47Z</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://packedrabbit.com/privacy</loc><lastmod>2026-11-26T21:34:18Z</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://packedrabbit.com/privacy</loc><lastmod>2026-11-29T13:48:35Z</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
   <url><loc>https://packedrabbit.com/terms</loc><lastmod>2026-11-24T20:43:20Z</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>
 </urlset>
