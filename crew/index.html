@@ -125,6 +125,20 @@
     toast(b.code + ": " + place + ".", function () { b.putAway = was.putAway; b.putAt = was.putAt; b.putBy = was.putBy; b.putBefore = was.putBefore; b.unpacked = was.unpacked; if (was.t) S.touched[b.id] = 1; else delete S.touched[b.id]; save(); draw(); });
   }
 
+  /* tester, 29 Nov 2026 #3: "where's my kettle" said "No box matches that", and "scarf" missed "scarves".
+     The same matching as the app: question words drop out, a plural finds the single, scarf finds scarves. */
+  var QSTOP = {}; "where wheres whats is are was my the a an i im find which what box in it its did do does put packed of for to me can you please".split(" ").forEach(function (w) { QSTOP[w] = 1; });
+  function crewForms(w) {
+    var f = [w]; if (w.length > 3) f.push(w.replace(/(es|s)$/, ""), w.replace(/ies$/, "y"), w.replace(/([^aeiou])y$/, "$1ies"), w.replace(/fe?$/, "ves"), w.replace(/ves$/, "f"), w.replace(/ves$/, "fe"));
+    return f;
+  }
+  function crewHas(hay, q) {
+    var ws = String(q).toLowerCase().replace(/[\u2019']/g, "").replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(function (w) { return w && !QSTOP[w]; });
+    if (!ws.length) ws = String(q).toLowerCase().split(/\s+/).filter(Boolean);
+    var t = hay.replace(/[\u2019']/g, "");
+    return ws.every(function (w) { return crewForms(w).some(function (f) { return t.indexOf(f) >= 0; }); });
+  }
+
   function draw() {
     $("start").hidden = !!S; $("work").hidden = !S; if (!S) return;
     $("whose").textContent = (S.from && S.from !== "a phone" ? "From " + S.from + ". " : "") + S.boxes.length + (S.boxes.length === 1 ? " box" : " boxes") + " in this move.";
@@ -132,7 +146,7 @@
     var q = ($("find").value || "").trim().toLowerCase(), groups = {}, order = [];
     S.boxes.forEach(function (b) {
       var hay = (b.code + " " + (b.private ? "" : words(b)) + " " + roomName(b.destRoom || b.room) + " " + (b.putAway || "")).toLowerCase();
-      if (q && q.split(/\s+/).some(function (w) { return hay.indexOf(w) < 0; })) return;
+      if (q && !crewHas(hay, q)) return;
       var r = b.destRoom || b.room || "MISC"; if (!groups[r]) { groups[r] = []; order.push(r); } groups[r].push(b);
     });
     var html = order.map(function (r) {

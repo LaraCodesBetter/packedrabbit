@@ -3322,7 +3322,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v454, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v455, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
@@ -3341,7 +3341,9 @@ const QSTOP=new Set('where wheres whats is are was my the a an i im find which w
 const qWords=q=>String(q||'').toLowerCase().replace(/[\u2019']/g,'').replace(/[^a-z0-9\s,-]/g,' ').split(/[\s,]+/).filter(w=>w&&!QSTOP.has(w));
 const qHas=(text,q)=>{ const ws=Array.isArray(q)?q:qWords(q); if(!ws.length) return false; const t=String(text||'').toLowerCase().replace(/[\u2019']/g,''), tn=t.replace(/[^a-z0-9]/g,'');
   if(ws.length>1&&tn.includes(ws.join('').replace(/[^a-z0-9]/g,''))) return true;
-  return ws.every(w=>{ const wn=w.replace(/[^a-z0-9]/g,''), one=w.length>3?w.replace(/(es|s)$/,''):w; return t.includes(w)||(wn&&tn.includes(wn))||t.includes(one)||(QSYN[w]||QSYN[one]||[]).some(x=>t.includes(x)); }); };
+  return ws.every(w=>{ const wn=w.replace(/[^a-z0-9]/g,''), one=w.length>3?w.replace(/(es|s)$/,''):w; return t.includes(w)||(wn&&tn.includes(wn))||t.includes(one)||qForms(w).some(f=>t.includes(f))||(QSYN[w]||QSYN[one]||[]).some(x=>t.includes(x)); }); };
+/* tester, 29 Nov 2026 #3: "scarf" didn't find "scarves". The other ways an everyday word is written (the full app's qForms). */
+const qForms=w=>{ w=String(w||''); if(w.length<=3) return []; return [w.replace(/ies$/,'y'),w.replace(/([^aeiou])y$/,'$1ies'),w.replace(/fe?$/,'ves'),w.replace(/ves$/,'f'),w.replace(/ves$/,'fe')].filter(f=>f!==w); };
 /* break panel, 22 Nov: "xmas", "holiday" and "camping" found nothing, though the box said ornaments, lights and tent.
    A few everyday words also find what people actually write on a box. */
 const QSYN={xmas:['christmas','ornament','stocking','wreath'],christmas:['xmas','ornament','stocking','wreath','nativity'],holiday:['christmas','xmas','ornament','halloween','hanukkah','menorah','wreath','lights','decoration','seasonal'],holidays:['christmas','xmas','ornament','halloween','hanukkah','menorah','wreath','lights','decoration','seasonal'],
