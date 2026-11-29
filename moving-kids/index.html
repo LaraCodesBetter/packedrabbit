@@ -161,10 +161,10 @@
   </div>
 
   <div class="kidsq" id="q-sc">
-  <p class="lbl" id="c-l">Are they changing schools?<small>Or child care, for the little ones.</small></p>
+  <p class="lbl" id="c-l">Are they changing schools or child care?</p>
   <div class="seg" role="group" aria-labelledby="c-l">
-    <button type="button" data-c="n">Same school</button>
-    <button type="button" data-c="y">New school</button>
+    <button type="button" data-c="n">Same as now</button>
+    <button type="button" data-c="y">New school or care</button>
   </div>
   </div>
 
@@ -279,8 +279,8 @@
   function draw() {
     segs();
     var M = pd(S.md), n = total(), one = n === 1, little = S.b + S.k > 0, school = S.k + S.s + S.t > 0;
-    var sc = school && S.c === "y", iep = sc && S.i === "y", mil = S.v === "y";
-    $("q-sc").hidden = !school; $("q-i").hidden = !sc;
+    var sc = n > 0 && S.c === "y", iep = sc && school && S.i === "y", mil = S.v === "y", care = !school, SCH = care ? "child care" : "school";
+    $("q-sc").hidden = !n; $("q-i").hidden = !(sc && school);
     var kid = one ? (S.b ? "your little one" : S.t ? "your teen" : "your child") : "your kids";
     var kick = "", big = "", small = "", marks = [], steps = [];
     ["f-a", "f-b", "f-c"].forEach(function (id) { fact(id); });
@@ -296,37 +296,41 @@
         steps.push({ at: d, t: t, s: s || "", key: key || "" });
       }
       push(-42, one ? "Tell " + kid + " about the move" : "Tell the kids about the move", "As soon as you can, in plain words: when, where and what stays the same. Let them help plan and pack. Keep bedtimes, meals and school on their usual times.", "tell");
-      if (sc) push(-42, "Call the new school or district", "Ask what it needs to enroll and when to register. Usually proof of your new address, shot records, a birth certificate and the last report card." + (little && S.k ? " Ask about preschool or child care spots too." : "") + (mil ? " Ask for the school liaison at the new installation." : ""), "school");
+      if (sc && care) push(-42, "Look for child care near the new place", "Ask about openings, waitlists and what it needs to enroll, usually shot records and a birth certificate.", "school");
+      if (sc && !care) push(-42, "Call the new school or district", "Ask what it needs to enroll and when to register. Usually proof of your new address, shot records, a birth certificate and the last report card." + (little && S.k ? " Ask about preschool or child care spots too." : "") + (mil ? " Ask for the school liaison at the new installation." : ""), "school");
       if (iep) push(-35, "Send the IEP or 504 plan to the new school", "Ask how it will give services like the ones in it from the first day. A new public school must give comparable services under an IEP until it adopts it or writes a new one" + (S.a === "y" ? "; after a move from another state it may evaluate first." : "."), "iep");
       push(-28, "Ask the doctor for copies of records", "Shot records and health records for " + (one ? "your child" : "each child") + ", and refills of any medicine to carry you to a new doctor." + (S.a === "y" ? " Start looking for a pediatrician near the new place and ask if they take new patients." : ""), "doc");
-      if (sc) push(-28, "Tell the old school the last day", "Ask for copies of the last report card, attendance and any IEP for your own folder. The old school can send the official records to the new one without your written consent." + (mil ? " On a military move, ask for the unofficial records to hand-carry; the new school enrolls from those." : ""), "old");
+      if (sc && care) push(-28, "Tell the current child care the last day", "Ask for a copy of the shot records and any notes they keep.", "old");
+      if (sc && !care) push(-28, "Tell the old school the last day", "Ask for copies of the last report card, attendance and any IEP for your own folder. The old school can send the official records to the new one without your written consent." + (mil ? " On a military move, ask for the unofficial records to hand-carry; the new school enrolls from those." : ""), "old");
       if (little) push(-21, "Plan the car seats", "Car seats stay installed in the car, never packed on the truck. Check the fit before the long drive.", "seat");
       push(-14, one ? "Let " + kid + " pack one box of their own" : "Let each child pack one box of their own", "Their pick of toys, books and night things, labeled with their name. It's the first box opened at the new place.", "own");
       if (S.w === "f") push(-7, "Ask family or a friend to have them on moving day", "Times, meals, naps, any medicine, and your cell number.", "who");
       else if (S.w === "c") push(-7, "Book school or child care for moving day", "And who picks them up, since you'll be at the new place.", "who");
       else push(-7, "Plan a job and a safe spot for each child", "One grown-up who's only watching them, or a room away from the door, the ramp and the truck." + (S.t ? " A teen can run the box list or the snacks." : ""), "who");
-      push(-3, "Pack the kids' bag", "For the car, not the truck: comfort things (a blanket, a stuffed animal), medicine, snacks and water, pajamas and a change of clothes, chargers" + (S.b ? ", diapers and wipes" : "") + (sc ? ", and a folder with school and shot records" : ", and the shot records") + ".", "bag");
+      push(-3, "Pack the kids' bag", "For the car, not the truck: comfort things (a blanket, a stuffed animal), medicine, snacks and water, pajamas and a change of clothes, chargers" + (S.b ? ", diapers and wipes" : "") + (sc ? ", and a folder with " + SCH + " and shot records" : ", and the shot records") + ".", "bag");
       push(-1, "Confirm the plan for tomorrow", S.w === "f" ? "Drop-off time, and when you'll pick them up." : S.w === "c" ? "Drop-off and pickup times, and who's doing them." : "Who's watching which child, and where.", "confirm");
       push(0, "Moving day: away from the door and the truck", S.w === "f" ? "With family or a friend until the house is empty." : S.w === "c" ? "At school or child care while the boxes go out." : "With their grown-up, or in a quiet room with the door shut.", "day");
       push(0, "At the new place: their room first", "Beds made, night-lights in, their own box opened." + (little ? " Anchor dressers, bookcases and TVs to the wall before little ones roam." : ""), "room");
-      if (sc) push(2, "Enroll and start school", "Bring the folder: proof of address, shot records, birth certificate, report card" + (iep ? ", the IEP or 504 plan" : "") + "." + (mil ? " On a military move, the new school gives 30 days from enrolling to get any shots the new state requires." : ""), "first");
+      if (sc && care) push(2, "Start at the new child care", "Bring the shot records and birth certificate. A short first day helps.", "first");
+      if (sc && !care) push(2, "Enroll and start school", "Bring the folder: proof of address, shot records, birth certificate, report card" + (iep ? ", the IEP or 504 plan" : "") + "." + (mil ? " On a military move, the new school gives 30 days from enrolling to get any shots the new state requires." : ""), "first");
       push(7, "Keep the routine and check in", "Same bedtimes and meals. Ask how it's going. Find a pediatrician near the new place if you haven't yet.", "after");
       steps.sort(function (a, b) { return a.at - b.at; });
       var firstS = steps[0], forW = one ? kid : "your kids";
-      if (lead < 0) { kick = "You've moved"; big = "Settle " + kid + " in"; small = "Their room first, the usual bedtimes" + (sc ? ", the new school" : "") + " and a new doctor."; }
+      if (lead < 0) { kick = "You've moved"; big = "Settle " + kid + " in"; small = "Their room first, the usual bedtimes" + (sc ? ", the new " + SCH : "") + " and a new doctor."; }
       else if (late.length) { kick = "It's later than the plan, but it's not too late"; big = "Start today: " + firstS.t.charAt(0).toLowerCase() + firstS.t.slice(1); small = plural(late.length, "step") + " moved up to today. " + plural(lead, "day") + " until moving day."; }
       else { kick = "First step for " + forW; big = nice(firstS.at); small = firstS.t + ". That's " + plural(days(today, firstS.at), "day") + " from today, and " + plural(lead, "day") + " until moving day."; if (days(today, firstS.at) === 0) { big = "Today"; small = firstS.t + ". " + plural(lead, "day") + " until moving day."; } }
       if (lead === 0) { kick = "It's moving day"; big = "Keep " + kid + " away from the door and the truck"; small = "With their grown-up, a friend or school until the house is empty. Then their room first."; }
       var mo = M.getMonth();
-      if (sc) fact("f-a", mo >= 8 || mo <= 4 ? "During the school year" : "Over the summer", mo >= 8 || mo <= 4 ? "A move between September and May means changing schools mid-year. Call the new school early: ask about the first day, class placement and any waitlists." : "A summer move gives the new school time to enroll before classes start. Ask when registration opens; some districts fill early.");
+      if (sc && care) fact("f-a", "New child care", "Openings near a new home can take time to find, so this page starts the search six weeks out. Ask to be put on a waitlist while you look.");
+      else if (sc) fact("f-a", mo >= 8 || mo <= 4 ? "During the school year" : "Over the summer", mo >= 8 || mo <= 4 ? "A move between September and May means changing schools mid-year. Call the new school early: ask about the first day, class placement and any waitlists." : "A summer move gives the new school time to enroll before classes start. Ask when registration opens; some districts fill early.");
       else if (school) fact("f-a", "Same school", "No new enrollment. Give the school your new address and any new bus or pickup plan.");
       else fact("f-a", "Little ones", "Babies and toddlers notice when their things disappear into boxes. Pack their room last and unpack it first.");
-      if (late.length) fact("f-b", "Already close", late.join(", ") + (late.length === 1 ? " is" : " are") + " later than this page likes to leave. Start today" + (sc ? ", with the call to the new school." : "."));
+      if (late.length) fact("f-b", "Already close", late.join(", ") + (late.length === 1 ? " is" : " are") + " later than this page likes to leave. Start today" + (sc ? ", with the call to the new " + SCH + "." : "."));
       else if (mil) fact("f-b", "Military move", "The Interstate Compact on Educational Opportunity for Military Children covers children of parents on active duty, in every state. Ask the school liaison how it applies.");
       fact("f-c", "Before you rely on it", "These dates are suggestions, set a little early on purpose. The new school or district decides what it needs and when.");
       var call = steps.filter(function (s) { return s.key === "school"; })[0], first = steps.filter(function (s) { return s.key === "first"; })[0];
       marks = [{ d: today, n: "Today" }];
-      if (call && days(today, call.at) > 0) marks.push({ d: call.at, n: "Call school", on: true });
+      if (call && days(today, call.at) > 0) marks.push({ d: call.at, n: care ? "Find care" : "Call school", on: true });
       marks.push({ d: M, n: "Moving day", on: !call || days(today, call.at) <= 0 });
       marks.push(first ? { d: first.at, n: "First day" } : { d: add(M, 7), n: "Settled" });
       if (lead < 0) marks = [{ d: M, n: "Moved" }, { d: today, n: "Today", on: true }, { d: add(M, 7), n: "Settled" }].sort(function (a, b) { return a.d - b.d; });
