@@ -1599,7 +1599,7 @@ const P={
       body:`${chips}<div class="field microw" style="margin-top:12px"><input id="tq" value="${esc(q)}" placeholder="${isStore()?'Search your bins':'Search your boxes'}" aria-label="${isStore()?'Search your bins':'Search your boxes'}"><button type="button" class="mic" data-mic="tq" aria-label="Say it out loud"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>${found}${price}${hit?'':'<button class="link" id="tryNot">Not now</button>'}`}); },
   /* panel, 13 Nov: pack a box in three taps. The photo comes first, the words second, then Save. The room, the size and
      where it goes copy the last box, and all of them can be changed. The size is shown, never required (owner, 9 Nov). */
-  quick:()=>{ qkPrefill(S.boxes[S.boxes.length-1]); const NOTC=/^(Donate|Sell|Not sure)$/;
+  quick:()=>{ qkPrefill(S.boxes[S.boxes.length-1]); qkApply(); const NOTC=/^(Donate|Sell|Not sure)$/;
     const photos=S.photos.length?`<div class="shots">${S.photos.map((u,i)=>`<div class="shotw"><img class="shot" src="${u}" alt="Photo ${i+1}"><button class="unshot" data-unshot="${i}" aria-label="Remove photo ${i+1}">Remove</button></div>`).join('')}</div><label tabindex="0" role="button" class="choice lab">Add another photo<input type="file" accept="image/*" multiple hidden data-pic></label>`
       :(S.camOk?`<label tabindex="0" role="button" class="cta lab">Take a photo<input type="file" accept="image/*" capture="environment" hidden data-pic></label>`:`<button class="cta" id="askcam">Take a photo</button><input type="file" accept="image/*" capture="environment" hidden data-pic>`);
     const where=!S.room?'':isStore()?`Kept in the ${esc(lc(S.room))}.`:`From the ${esc(lc(S.room))}${S.dest&&S.dest!==S.room?(NOTC.test(S.dest)?` (${esc(lc(S.dest))})`:isStore()?`, kept in the ${esc(lc(S.dest))}`:`, going to the ${esc(lc(S.dest))}`):''}.`;
@@ -2312,25 +2312,29 @@ function wire(id){
     if($('#brandOther')) $('#brandOther').onchange=e=>{ S.brand=e.target.value; show('size',true); };
   }
   if(id==='quick'){
-    const w=$('#words'), qs=$('#qkSpot'), keep=()=>{ if(w) S.words=w.value; if(qs) S.spot=qs.value; }; if(w) w.oninput=keep; if(qs) qs.oninput=keep;
+    const w=$('#words'), qs=$('#qkSpot'), keep=()=>{ if(w) S.words=w.value; if(qs) S.spot=qs.value; keepWalk(); }; if(w) w.oninput=keep; if(qs) qs.oninput=keep;
     phone.querySelectorAll('[data-qsize]').forEach(b=>b.onclick=()=>{ const k=b.dataset.qsize; keep(); S.size=S.size===k?'':k; show('quick',true); });
-    const qkRoom=v=>{ keep(); const was=S.room, carried=S.qkCarried; S.qkCarried=false; S.room=v; S.dest=carried&&was!==v?v:(S.dest||S.room); show('quick',true); };
+    const qkRoom=v=>{ S.qkPick=''; keep(); qkUse(v); show('quick',true); };
     phone.querySelectorAll('[data-qkroom]').forEach(b=>b.onclick=()=>qkRoom(b.dataset.qkroom));
     wirePick('qkroom',qkRoom);
+    /* tester, 29 Nov 2026 #4 and #5: a room picked from the list readies Save at once and is kept through a close,
+       without moving focus or the page (the list still never moves on by itself) */
+    const qkPend=(sel,k)=>{ if(!sel) return; sel.addEventListener('change',()=>{ if(!sel.value) return; S.qkPick=sel.value; S.qkPickK=k; keep(); const sv=$('#qkSave'); if(sv){ sv.disabled=false; sv.removeAttribute('aria-describedby'); } }); };
+    qkPend($('#qkroom'),'room'); qkPend($('#qkeep'),'keep');
     const mk=$('#qkMarks'); if(mk) mk.addEventListener('click',()=>{ keep(); S.dest=S.dest||S.room; },true);
     /* storage (owner, 24 Nov): where it's kept is the bin's room and where it goes, so its code, label and search agree */
-    phone.querySelectorAll('[data-qkeep]').forEach(b=>b.onclick=()=>{ keep(); S.room=S.dest=b.dataset.qkeep; show('quick',true); });
-    wirePick('qkeep',v=>{ keep(); S.room=S.dest=v; show('quick',true); });
-    $('#qkSave').onclick=()=>{ keep(); S.dest=S.dest||S.room; packSave(); };
+    phone.querySelectorAll('[data-qkeep]').forEach(b=>b.onclick=()=>{ S.qkPick=''; keep(); S.room=S.dest=b.dataset.qkeep; show('quick',true); });
+    wirePick('qkeep',v=>{ S.qkPick=''; keep(); S.room=S.dest=v; show('quick',true); });
+    $('#qkSave').onclick=()=>{ keep(); qkApply(); if(!S.room) return; S.dest=S.dest||S.room; packSave(); };
   }
   if(id==='words'){
     /* storage: where it's kept was the first question, so it isn't asked again */
     $('#wordsNext').onclick=()=>{ S.words=$('#words').value; if(isStore()&&S.room){ S.dest=S.room; show('photo'); } else show('dest'); };
   }
   if(id==='special'){
-    phone.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>{ const k=b.dataset.flag, i=S.flags.indexOf(k); i<0?S.flags.push(k):S.flags.splice(i,1); b.classList.toggle('on'); b.setAttribute('aria-pressed',i<0); stampAt=k; phone.querySelector('.scene').innerHTML=scene('special'); stampAt=''; phone.querySelector('.sub').textContent=specialSub(); });
+    phone.querySelectorAll('[data-flag]').forEach(b=>b.onclick=()=>{ const k=b.dataset.flag, i=S.flags.indexOf(k); i<0?S.flags.push(k):S.flags.splice(i,1); b.classList.toggle('on'); b.setAttribute('aria-pressed',i<0); stampAt=k; phone.querySelector('.scene').innerHTML=scene('special'); stampAt=''; phone.querySelector('.sub').textContent=specialSub(); keep(); /* tester, 29 Nov 2026 #4: marks kept through a close */ });
     const save=packSave;
-    $('#airtag').onclick=e=>{ S.airtag=!S.airtag; e.currentTarget.classList.toggle('on',S.airtag); e.currentTarget.setAttribute('aria-pressed',S.airtag); say(S.airtag?'AirTag inside.':'No AirTag.'); };
+    $('#airtag').onclick=e=>{ S.airtag=!S.airtag; e.currentTarget.classList.toggle('on',S.airtag); e.currentTarget.setAttribute('aria-pressed',S.airtag); say(S.airtag?'AirTag inside.':'No AirTag.'); keep(); };
     $('#saveBox').onclick=save;
   }
   if(id==='bigRoom'){ phone.querySelectorAll('[data-broom]').forEach(b=>b.onclick=()=>goRoom(b.dataset.broom)); const s=$('#bigroomsel'); if(s) s.onchange=e=>goRoom(e.target.value); }
@@ -3322,7 +3326,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v455, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v456, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
@@ -3804,6 +3808,10 @@ if(PRCH) PRCH.onmessage=async e=>{ const d=(e&&e.data)||{}; if(d.k!=='moving-com
     const w=new Set((st.boxes||[]).map(b=>b&&b.wid).filter(Boolean)); let ch=false; (S.boxes||[]).forEach(b=>{ if(b&&b.wid&&!b.handed&&w.has(b.wid)){ b.handed=1; ch=true; } }); if(ch) keep(true); }catch(err){} };
 async function idbDel(k){ const db=await idb(); return new Promise((res,rej)=>{ const q=db.transaction('kv','readwrite').objectStore('kv').delete(k); q.onsuccess=()=>res(); q.onerror=()=>rej(q.error); }); }
 const snap=()=>JSON.stringify({S,cur,hist,curIdx:S.cur?S.big.indexOf(S.cur):-1});
+function keepWalk(){ return keep(); }
+/* the first box's room: the same as a tapped room, or for storage where it's kept */
+function qkUse(v){ const was=S.room, carried=S.qkCarried; S.qkCarried=false; S.room=v; S.dest=carried&&was!==v?v:(S.dest||S.room); }
+function qkApply(){ const v=S.qkPick, k=S.qkPickK; if(!v) return; S.qkPick=''; S.qkPickK=''; if(k==='keep') S.room=S.dest=v; else qkUse(v); }
 function keep(now){ try{ if(window.__APP){ const s=snap(); clearTimeout(keep.t); const w=()=>idbSet('pr-thread-state',s).catch(()=>{}); if(now) return w(); keep.t=setTimeout(w,250); return Promise.resolve(); }
   const s=snap(); try{ sessionStorage.setItem('pr-thread',s); }catch(e){ sessionStorage.setItem('pr-thread',JSON.stringify({S:Object.assign({},S,{photos:[],boxes:S.boxes.map(b=>Object.assign({},b,{photo:'',photos:[]})),big:S.big.map(b=>Object.assign({},b,{photo:'',shots:{}}))}),cur,hist,curIdx:S.cur?S.big.indexOf(S.cur):-1})); } }catch(e){} return Promise.resolve(); }
 /* hand everything to the app, which turns it into its own boxes and furniture */
