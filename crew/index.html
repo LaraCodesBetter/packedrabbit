@@ -93,7 +93,7 @@
 
 <script>
 (function () {
-  var KEY = "pr-crew-v1", ROOMS = { KIT: "Kitchen", LIV: "Living room", DIN: "Dining room", FAM: "Family room", BED1: "Primary bedroom", BED2: "Second bedroom", BED3: "Third bedroom", BATH1: "Primary bathroom", BATH2: "Second bathroom", CLO: "Closets", HALL: "Hall closets", OFF: "Office", GAR: "Garage", LAU: "Laundry", ENT: "Entryway", PAT: "Patio", PET: "Pets", MED: "Medical", OPEN: "Open first", HAND: "Goes with me", MISC: "Everything else" };
+  var KEY = "pr-crew-v1", ROOMS = { KIT: "Kitchen", LIV: "Living room", DIN: "Dining room", FAM: "Family room", BED1: "Primary bedroom", BED2: "Second bedroom", BED3: "Third bedroom", BATH1: "Primary bathroom", BATH2: "Second bathroom", CLO: "Closets", HALL: "Hall or coat closet", OFF: "Office", GAR: "Garage", LAU: "Laundry", ENT: "Entryway", PAT: "Patio", PET: "Pets", MED: "Medical", OPEN: "Open first", HAND: "Goes with me", MISC: "Everything else" };
   var $ = function (s) { return document.getElementById(s); };
   var S = null, undo = null, tt = 0, editing = null;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -151,7 +151,7 @@
     });
     var html = order.map(function (r) {
       return '<div class="room">' + esc(roomName(r)) + '</div><div class="card2" style="margin-top:6px">' + groups[r].map(function (b) {
-        var places = [roomName(r) + " cabinets", roomName(r) + " closet", roomName(r) + " shelves"];
+        /* tester, 29 Nov 2026 #15: a closet read "Hall closets closet." */ var rn = roomName(r), places = /closet/i.test(rn) ? [rn + ", top shelf", rn + ", floor", rn + ", hanging"] : [rn + " cabinets", rn + " closet", rn + " shelves"];
         /* owner, 26 Nov 2026: the person's own instruction for this box, and one tap when it's done as asked */
         var asked = b.private ? "" : String(b.destLoc || "").trim();
         return '<div class="bx"><b>' + esc(b.code) + '</b><div class="w">' + esc(words(b)) + '</div>'

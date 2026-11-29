@@ -3328,7 +3328,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v461, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v462, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
@@ -3840,7 +3840,7 @@ window.addEventListener('pagehide',()=>{ if(window.__APP) idbSet('pr-thread-stat
   if(d&&d.S&&d.cur&&P[d.cur]){ const paid=S.paid; Object.assign(S,d.S); if(paid) S.paid=paid; keepPaid(); if(d.curIdx>=0) S.cur=S.big[d.curIdx]; hist.push(...(d.hist||[])); hopping=''; try{ if(nextBox){ show('start'); return; }
       /* owner, 24 Nov 2026: someone trying it who was partway through another part comes back to their boxes (nothing is removed) */
       if(trying()&&!TRIAL_W.includes(d.cur)){ hist.length=0; show(S.boxes.length?'boxSaved':'firstBox'); return; }
-      show(d.cur,true); if(d.cur!=='firstBox') say('Welcome back. This is where you stopped.'); return; } /* panel, 25 Nov 2026: a Resume card on every reload got in the way */catch(e){ reset(); hist.length=0; } }
+      show(d.cur,true); return; } /* tester, 29 Nov 2026 #14: no "Welcome back" line on every reopen; the screen itself is where they stopped */ /* panel, 25 Nov 2026: a Resume card on every reload got in the way */catch(e){ reset(); hist.length=0; } }
   try{ const q=new URLSearchParams(location.search).get('date'); if(q&&/^\d{4}-\d{2}-\d{2}$/.test(q)&&new Date(q+'T12:00')>new Date()){ S.date=q; S.fromSite=true; } }catch(e){}
   show(S.mwhat?'firstBox':'mwhat'); })();
 })();
