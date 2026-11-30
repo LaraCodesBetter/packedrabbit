@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Will my furniture fit in the room? Room fit calculator, free</title>
+<meta name="description" content="Type your new room's size and pick your furniture. See whether it all fits with a walkway to every piece, one way to lay it out, and how much floor is left. Free, no signup.">
+<link rel="canonical" href="https://packedrabbit.com/room-fit/">
+<meta name="theme-color" content="#1C3224">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="The Packed Rabbit">
+<meta property="og:title" content="Will my furniture fit in the room?">
+<meta property="og:description" content="Your room's size and your furniture in; whether it all fits with a walkway to every piece, and one way to lay it out, out.">
+<meta property="og:url" content="https://packedrabbit.com/room-fit/">
+<meta property="og:image" content="https://packedrabbit.com/cards/room-fit.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="../app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../app/icon-180.png">
+<link rel="stylesheet" href="../site.css">
+<script>if(/[?&]embed\b/.test(location.search))document.documentElement.classList.add("embed")</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Room fit calculator by The Packed Rabbit",
+  "url": "https://packedrabbit.com/room-fit/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any web browser",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "description": "Checks whether a list of furniture fits in a room of a given size. Takes the room's width and length, the door's width and place, a walkway width (30 inches, 36 inches, or a 60-inch circle to turn around in), and each piece's width and depth, starting from typical sizes for beds, sofas, dressers, tables and more. Lays the pieces against the walls, biggest first, keeps the door's swing clear, checks that a walkway of the chosen width reaches every piece from the door, and draws the plan. Runs on the device; nothing typed is sent anywhere."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How do I know if my furniture will fit in a room?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Measure the room wall to wall at the floor, and each piece at its widest and deepest points, legs and handles included. Then check more than floor area: every piece needs a wall or a spot where it fits whole, the door has to swing open, and you need a walkway to each piece. A room can have plenty of square feet left and still not fit a dresser if the only open wall is behind the door."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How much walking space do I need around furniture?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The federal ADA standards use 36 inches as the clear width of a walking route, and a circle 60 inches across as room for a wheelchair to turn around. They are written for public buildings, not homes, but they make good yardsticks: 36 inches is a comfortable walkway, 30 inches is a squeeze, and 60 inches gives room to turn with a wheelchair, a stroller or an armful of boxes."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Will a queen bed fit in a 10 by 10 room?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Usually yes, with a little room to spare. A queen mattress is about 60 by 80 inches, and with a frame about 64 by 84. Against one wall of a 10 by 10 room, that leaves about 36 inches at the foot of the bed, a comfortable walkway, and room for a nightstand. A dresser as well gets tight, depending on where the door and closet are."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What's the biggest mistake when planning furniture for a new home?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Measuring only floor area. Walls are what furniture sits against, and doors, closets, windows, radiators and vents take wall away. Measure the walls you can actually use, and check that each big piece can get through the doors and up the stairs before moving day."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  .tp { max-width: 640px; margin: 0 auto; padding: 4px 16px 64px; }
+  .tp h1 { font-size: clamp(2.1rem, 8vw, 3.3rem); margin: 12px 0 10px; }
+  .lbl { display: block; font-weight: 800; margin: 22px 0 8px; font-size: 1.1rem; }
+  .lbl small { display: block; font-weight: 500; color: var(--ink2); font-size: .9rem; margin-top: 2px; }
+  .fld { width: 100%; box-sizing: border-box; min-height: 54px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 700; font-size: 1.1rem; padding: 8px 14px; }
+  .fld:focus { outline: 3px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+  select.fld { appearance: auto; }
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 6px; }
+  .seg.three { grid-template-columns: 1fr 1fr 1fr; }
+  .seg button { min-height: 52px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--ink); font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer; padding: 6px 8px; line-height: 1.2; }
+  .seg button.on { border-color: var(--blue); background: var(--blue); color: #fff; }
+  .seg button br { display: block; }
+  .stage { background: #172F20; border-radius: 22px; overflow: hidden; box-shadow: var(--lift2); margin: 14px 0; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .say { padding: 14px 18px 4px; color: #fff; }
+  .say .k { color: rgba(255,255,255,.72); font-weight: 700; font-size: .95rem; margin: 0; }
+  .say .big { font-family: var(--display); font-size: clamp(1.6rem, 6.6vw, 2.3rem); font-weight: 850; letter-spacing: -.02em; line-height: 1.08; color: #F2E8D5; margin-top: 2px; }
+  .say p { color: rgba(255,255,255,.84); margin: 6px 0 0; font-size: 1rem; }
+  .plan { padding: 6px 12px 14px; }
+  .ft { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 8px; }
+  .ft > div { min-width: 0; position: relative; }
+  .ft .u { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--ink2); pointer-events: none; }
+  .ft .fld { padding-right: 40px; }
+  .part { font-size: 1.35rem; margin: 34px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+  .items { list-style: none; margin: 10px 0 0; padding: 0; background: var(--panel); border-radius: 18px; box-shadow: var(--lift1); }
+  .items li { padding: 10px 12px 12px 16px; border-bottom: 1px solid var(--line); }
+  .items li:last-child { border-bottom: 0; }
+  .items .nm { font-weight: 800; display: flex; align-items: center; gap: 10px; min-height: 30px; }
+  .items .nm i { font-style: normal; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--tape); color: var(--tape-ink); display: grid; place-items: center; font-size: .85rem; font-weight: 850; }
+  .items .row { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) 52px; gap: 8px; align-items: center; margin-top: 6px; }
+  .items .row span { color: var(--ink2); font-weight: 700; }
+  .items .row .fld { min-height: 48px; text-align: center; padding: 6px 8px; }
+  .items .x { width: 52px; height: 48px; border-radius: 14px; border: 2px solid var(--line); background: var(--panel); color: var(--ink2); font: inherit; font-weight: 800; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .items .x svg { width: 20px; height: 20px; }
+  .items .lab { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) 52px; gap: 8px; font-size: .8rem; color: var(--ink2); font-weight: 700; margin-top: 6px; text-align: center; }
+  .add { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; margin-top: 10px; }
+  .add .btn { min-height: 54px; padding: 0 18px; }
+  .undo { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--panel); box-shadow: var(--lift1); }
+  .undo button { min-height: 44px; min-width: 88px; border-radius: 12px; border: 2px solid var(--blue); background: transparent; color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+  .facts { list-style: none; margin: 20px 0 0; padding: 0; background: var(--panel); border-radius: 18px; box-shadow: var(--lift1); }
+  .facts li { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .facts li:last-child { border-bottom: 0; }
+  .facts b { display: block; font-size: .85rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); margin-bottom: 2px; }
+  .hint { font-size: .95rem; color: var(--ink2); margin: 8px 2px 0; }
+  .acts { display: grid; gap: 10px; margin: 20px 0 6px; }
+  .acts .btn { width: 100%; }
+  details.how { margin-top: 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  details.how > summary { list-style: none; min-height: 56px; padding: 12px 2px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  details.how > summary::-webkit-details-marker { display: none; }
+  details.how > summary h2 { margin: 0; font-size: 1.3rem; }
+  details.how > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2.5px solid var(--ink2); border-bottom: 2.5px solid var(--ink2); transform: rotate(45deg); margin: -4px 6px 0 0; }
+  details.how[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.how > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+  details.how[open] { padding-bottom: 14px; }
+  .aside { font-size: .95rem; color: var(--ink2); }
+  .src { font-size: .9rem; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 22px; }
+  .src a { color: var(--ink2); overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+  @media (max-width: 370px) { .seg button { font-size: .86rem; } .seg.three { grid-template-columns: 1fr; } }
+</style>
+<link rel="stylesheet" href="../art.css">
+<meta property="og:image:alt" content="Will my furniture fit in the room? Room fit calculator, free">
+<meta name="twitter:image:alt" content="Will my furniture fit in the room? Room fit calculator, free">
+<style id="skipcss">.skip{position:absolute;left:-9999px;top:8px;z-index:9999;background:#14281B;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}</style>
+<style id="faqcss">.faq-ask{max-width:760px;margin:40px auto 0;padding:0 16px}.faq-ask h2{margin:0 0 8px}.faq-ask h3{font-size:1.12rem;margin:22px 0 6px}.faq-ask p{margin:0;line-height:1.6;color:var(--ink2,inherit)}html.embed .faq-ask{display:none!important}</style>
+<script type="application/ld+json" id="pr-page">{"@context":"https://schema.org","@type":"WebPage","@id":"https://packedrabbit.com/room-fit/#webpage","url":"https://packedrabbit.com/room-fit/","name":"Will my furniture fit in the room? Room fit calculator, free","description":"Type your new room's size and pick your furniture. See whether it all fits with a walkway to every piece, one way to lay it out, and how much floor is left. Free, no signup.","inLanguage":"en-US","dateModified":"2026-11-30T16:30:26Z","keywords":"will my furniture fit in the room, box inventory app, moving box inventory, find my box, find my stuff, which box is it in, what's in my boxes, where did i put it, home inventory, storage bin inventory, storage unit inventory, moving and storage app, moving management, storage management, storage unit management, garage organization, attic storage, basement storage, holiday decoration storage, how to store christmas decorations, how to keep track of moving boxes, how to label moving boxes, how to organize a storage unit, what size storage unit do i need, home inventory for insurance, inventory for a pcs move, packing and unpacking, moving checklist, find things without opening every box, no account, we don't sell your data","isPartOf":{"@type":"WebSite","@id":"https://packedrabbit.com/#site","name":"The Packed Rabbit","url":"https://packedrabbit.com/"},"publisher":{"@id":"https://packedrabbit.com/#org"},"about":{"@id":"https://packedrabbit.com/#app"}}</script>
+<script type="application/ld+json" id="pr-org">{"@context":"https://schema.org","@type":"Organization","@id":"https://packedrabbit.com/#org","name":"The Packed Rabbit","url":"https://packedrabbit.com/","logo":"https://packedrabbit.com/app/icon-512.png","email":"hello@packedrabbit.com","sameAs":["https://www.facebook.com/1403706312824938","https://www.instagram.com/thepackedrabbit/","https://www.tiktok.com/@thepackedrabbit","https://www.youtube.com/@thepackedrabbit"]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="wrap top">
+  <a class="brand" href="../" aria-label="The Packed Rabbit, home"><img class="wm wm-l" src="../img/wordmark.png" alt="The Packed Rabbit" width="150" height="39"><img class="wm wm-d" src="../img/wordmark-cream.png" alt="" width="150" height="39"></a>
+</header>
+
+<main id="main" class="tp">
+<!--pr-art--><figure class="pr-art" aria-hidden="true"><svg viewBox="0 0 360 200" focusable="false"><g class="bk"><path class="nf" d="M0 180 H360"/><rect class="f1" x="262" y="30" width="72" height="60" rx="1"/><path class="nf" d="M298.0 30 v60 M262 60.0 h72"/><rect class="f2" x="259" y="90" width="78" height="4" rx="1"/><path class="f1" d="M314 94 l3 -12 h14 l3 12 z M324 82 q-10 -14 -4 -26 q6 10 4 26 q8 -16 18 -18 q-4 14 -18 18"/><rect class="f2" x="141" y="40" width="64" height="6" rx="2"/><path class="f1" d="M153 46 v6 q0 4 4 4 M173 46 v6 q0 4 4 4 M193 46 v6 q0 4 4 4 M171 52 q-12 8 -10 36 h22 q2 -28 -10 -36"/></g><rect class="gnd" x="0" y="192" width="360" height="8"/><path class="nf" d="M0 192 H360"/><rect class="f2" x="18" y="118" width="9" height="74" rx="2"/><rect class="f1" x="27" y="150" width="112" height="20" rx="5"/><path class="f2" d="M34 150 q10 -12 30 -6 q4 2 2 6"/><rect class="f2" x="27" y="170" width="112" height="9" rx="2"/><path class="nf" d="M32 179 v13 M134 179 v13"/><rect class="f2" x="148" y="156" width="30" height="36" rx="2"/><path class="nf" d="M148 172 h30"/><circle class="" cx="163" cy="164" r="1.8"/><circle class="" cx="163" cy="181" r="1.8"/><path class="f1" d="M163 156 v-14 M153 142 l4 -16 h12 l4 16 z"/><rect class="tape" x="188" y="176" width="18" height="15" rx="3"/><circle class="nf" cx="197" cy="183.5" r="3"/><path class="nf" d="M206 188 H258 M216 188 v-4 M226 188 v-4 M236 188 v-4 M246 188 v-4"/><rect class="f1" x="211.5" y="160" width="41" height="14" rx="2"/><text class="t9" x="232" y="170" text-anchor="middle">12 FT</text><rect class="f2" x="262" y="128" width="80" height="64" rx="3"/><path class="nf" d="M262 149 h80 M262 170 h80"/><circle class="" cx="302" cy="138.5" r="2"/><circle class="" cx="302" cy="159.5" r="2"/><circle class="" cx="302" cy="180.5" r="2"/><rect class="f2" x="282" y="100" width="40" height="28" rx="2"/><path class="nf" d="M282 105.6 h40"/><rect class="tape" x="298.8" y="100" width="6.4" height="5.6"/><rect class="f1" x="286.0" y="111.8" width="32" height="13" rx="2"/><text class="t8" x="302.0" y="120.8" text-anchor="middle">BED1</text></svg></figure><!--/pr-art-->
+
+
+  <h1>Will my furniture fit in the room?</h1>
+  <p class="lede">Type the room's size and pick your furniture. See whether it all fits with a walkway to every piece, and one way to lay it out.</p>
+
+  <div class="stage">
+    <div class="say" aria-live="polite"><p class="k" id="kick"></p><div class="big" id="big"></div><p id="small"></p></div>
+    <div class="plan"><svg id="svg" viewBox="0 0 500 400" role="img" aria-label="The room seen from above, with each piece of furniture numbered and the walkway shaded"></svg></div>
+  </div>
+
+  <h2 class="part">The room</h2>
+  <span class="lbl" id="wl">Width<small>Along the wall with the door, wall to wall at the floor</small></span>
+  <div class="ft" role="group" aria-labelledby="wl">
+    <div><input class="fld" id="wf" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Width, feet"><span class="u">ft</span></div>
+    <div><input class="fld" id="wi" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Width, inches"><span class="u">in</span></div>
+  </div>
+  <span class="lbl" id="ll">Length<small>From the door wall to the far wall</small></span>
+  <div class="ft" role="group" aria-labelledby="ll">
+    <div><input class="fld" id="lf" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Length, feet"><span class="u">ft</span></div>
+    <div><input class="fld" id="li" type="text" inputmode="numeric" autocomplete="off" maxlength="2" aria-label="Length, inches"><span class="u">in</span></div>
+  </div>
+
+  <span class="lbl" id="dl">Where's the door?</span>
+  <div class="seg" role="group" aria-labelledby="dl">
+    <button type="button" data-dp="c">Near a corner</button>
+    <button type="button" data-dp="m">Middle of the wall</button>
+  </div>
+  <label class="lbl" for="dw">Door width<small>The door itself, in inches. It swings into the room, so that corner stays clear.</small></label>
+  <div class="ft"><div><input class="fld" id="dw" type="text" inputmode="numeric" autocomplete="off" maxlength="2"><span class="u">in</span></div></div>
+
+  <span class="lbl" id="kl">How wide a walkway?<small>From the door to every piece</small></span>
+  <div class="seg three" role="group" aria-labelledby="kl">
+    <button type="button" data-k="30">30 in<br>a squeeze</button>
+    <button type="button" data-k="36">36 in<br>comfortable</button>
+    <button type="button" data-k="60">60 in<br>room to turn</button>
+  </div>
+  <p class="hint" id="khint"></p>
+
+  <h2 class="part">Your furniture</h2>
+  <p class="hint">Typical sizes to start; type yours. Width is the side that goes against the wall, depth is how far it comes out, in inches.</p>
+  <ul class="items" id="items"></ul>
+  <div class="undo" id="undo" hidden><span id="undot"></span><button type="button" id="undob">Undo</button></div>
+  <div class="add">
+    <label class="sr" for="pick" style="position:absolute;left:-9999px">Add a piece</label>
+    <select class="fld" id="pick"></select>
+    <button class="btn navy" id="addb" type="button">Add</button>
+  </div>
+
+  <ul class="facts" id="facts">
+    <li id="f-a"><b></b><span></span></li>
+    <li id="f-b"><b></b><span></span></li>
+    <li id="f-c"><b></b><span></span></li>
+    <li id="f-d"><b></b><span></span></li>
+  </ul>
+
+  <div class="acts">
+    <button class="btn tape" id="share" type="button">Share this answer</button>
+    <a class="btn ghost" href="../app/">Give every box its room in the app</a>
+  </div>
+  <p class="aside">Once it fits on paper, the app keeps a photo of what's in each box and the room it goes to, so the movers put the right boxes in the right room.</p>
+
+  <details class="how">
+    <summary><h2>How this works</h2></summary>
+    <p><strong>Laying it out.</strong> Pieces go against the walls, biggest first and into the corners, with their backs to the wall: a bed's headboard, a sofa's back, a dresser's back. Nightstands and side tables go beside what's already there. Coffee tables and dining tables can stand in the middle. The corner where the door swings stays clear. This is one way it fits, not the only way; if it says something doesn't fit, try a smaller piece or moving the door to the other choice.</p>
+    <p><strong>The walkway.</strong> From the doorway, it checks that someone as wide as the walkway you picked can reach every piece: the front of a dresser or sofa, and the foot or a side of a bed. Nightstands and side tables are reached from beside the bed or chair, so they aren't checked on their own. The U.S. Access Board's ADA standards use 36 inches as the clear width of a walking route and a 60-inch circle as room to turn a wheelchair around. They're written for public buildings, not homes, but they make good yardsticks; 30 inches is our own figure for a squeeze.</p>
+    <p><strong>What it can't see.</strong> Closets, windows, radiators, vents and outlets take wall away, and drawers and doors need room to open (about the piece's depth again in front of it). Measure the walls you can really use, and leave room in front of dressers and wardrobes.</p>
+    <p><strong>The sizes.</strong> The starting sizes are typical U.S. sizes, our own round figures, with a few inches added to beds for a frame. Measure yours at the widest and deepest points, legs and handles included.</p>
+    <p class="aside">Getting it there is the other half. See <a href="../fit/">whether the couch goes through the door</a>, <a href="../mattress/">whether the mattress makes it up the stairs</a>, and <a href="../truck/">what size truck it all needs</a>.</p>
+  </details>
+
+  <p class="src">Sources: walking route width (36 inches clear, ADA standard 403.5.1) from the <a href="https://www.access-board.gov/ada/chapter/ch04/">U.S. Access Board, ADA Accessibility Standards, Chapter 4: Accessible Routes</a>; room to turn around (a 60-inch circle, ADA standard 304.3.1) from the <a href="https://www.access-board.gov/ada/guides/chapter-3-clear-floor-or-ground-space-and-turning-space">U.S. Access Board, Guide to the ADA Standards, Chapter 3: Clear floor or ground space and turning space</a>. Furniture sizes are typical U.S. sizes, given as a starting point; the layout is geometry from your measurements.</p>
+</main>
+<!--pr-faq--><section class="faq-ask" aria-labelledby="faq-ask-h"><h2 id="faq-ask-h">Questions people ask</h2><h3>How do I know if my furniture will fit in a room?</h3><p>Measure the room wall to wall at the floor, and each piece at its widest and deepest points, legs and handles included. Then check more than floor area: every piece needs a wall or a spot where it fits whole, the door has to swing open, and you need a walkway to each piece. A room can have plenty of square feet left and still not fit a dresser if the only open wall is behind the door.</p><h3>How much walking space do I need around furniture?</h3><p>The federal ADA standards use 36 inches as the clear width of a walking route, and a circle 60 inches across as room for a wheelchair to turn around. They are written for public buildings, not homes, but they make good yardsticks: 36 inches is a comfortable walkway, 30 inches is a squeeze, and 60 inches gives room to turn with a wheelchair, a stroller or an armful of boxes.</p><h3>Will a queen bed fit in a 10 by 10 room?</h3><p>Usually yes, with a little room to spare. A queen mattress is about 60 by 80 inches, and with a frame about 64 by 84. Against one wall of a 10 by 10 room, that leaves about 36 inches at the foot of the bed, a comfortable walkway, and room for a nightstand. A dresser as well gets tight, depending on where the door and closet are.</p><h3>What&#x27;s the biggest mistake when planning furniture for a new home?</h3><p>Measuring only floor area. Walls are what furniture sits against, and doors, closets, windows, radiators and vents take wall away. Measure the walls you can actually use, and check that each big piece can get through the doors and up the stairs before moving day.</p></section><!--/pr-faq-->
+
+<script>
+/* Nothing typed here is sent anywhere. The answers go in the address only so a
+   shared link opens showing the same answer. */
+(function () {
+  "use strict";
+  /* typical sizes, inches, width along the wall by depth out from it: our own round figures (beds: mattress plus a few inches of frame).
+     m: may stand in the middle of the room; t: tucked beside other things, reached from beside them; b: a bed, reached from the foot or a side */
+  var P = {
+    tw: { n: "Twin bed", w: 42, d: 79, b: 1 },
+    fu: { n: "Full bed", w: 58, d: 79, b: 1 },
+    qu: { n: "Queen bed", w: 64, d: 84, b: 1 },
+    ki: { n: "King bed", w: 80, d: 84, b: 1 },
+    ck: { n: "California king bed", w: 76, d: 88, b: 1 },
+    cr: { n: "Crib", w: 54, d: 30 },
+    ns: { n: "Nightstand", w: 22, d: 18, t: 1 },
+    dr: { n: "Dresser", w: 60, d: 20 },
+    ch: { n: "Chest of drawers", w: 36, d: 20 },
+    wa: { n: "Wardrobe", w: 40, d: 24 },
+    so: { n: "Sofa", w: 84, d: 38, s: 1 },
+    ls: { n: "Loveseat", w: 64, d: 38, s: 1 },
+    se: { n: "Sectional, as a rectangle", sn: "sectional", w: 108, d: 84, s: 1 },
+    ac: { n: "Armchair", w: 34, d: 36, s: 1 },
+    co: { n: "Coffee table", w: 48, d: 24, m: 1 },
+    st: { n: "Side table", w: 22, d: 22, t: 1 },
+    tv: { n: "TV stand", w: 60, d: 18 },
+    bk: { n: "Bookcase", w: 32, d: 12 },
+    de: { n: "Desk", w: 48, d: 24 },
+    dt: { n: "Dining table, 4 chairs tucked in", sn: "dining table", w: 60, d: 60, m: 1 },
+    pi: { n: "Upright piano", w: 58, d: 26 },
+    ot: { n: "Other piece", w: 30, d: 30 }
+  };
+  var ORDER = ["qu", "ki", "fu", "tw", "ck", "ns", "dr", "ch", "wa", "cr", "so", "ls", "se", "ac", "co", "st", "tv", "bk", "de", "dt", "pi", "ot"];
+  var NS = "http://www.w3.org/2000/svg";
+  function $(id) { return document.getElementById(id); }
+  function el(tag, a, p) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+  function int(v, max) { var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return isFinite(n) && n > 0 ? Math.min(n, max) : 0; }
+  function feet(inches) { var f = Math.floor(inches / 12), i = Math.round(inches - f * 12); if (i === 12) { f++; i = 0; } return i ? f + " ft " + i + " in" : f + " ft"; }
+  function plural(n, one, many) { return n + " " + (n === 1 ? one : (many || one + "s")); }
+
+  var S = { wf: 12, wi: 0, lf: 11, li: 0, dp: "c", dw: 32, k: 36, f: [["qu", 64, 84], ["ns", 22, 18], ["ns", 22, 18], ["dr", 60, 20]] };
+  var q = new URLSearchParams(location.search);
+  ["wf", "lf"].forEach(function (k) { if (q.has(k)) S[k] = int(q.get(k), 60); });
+  ["wi", "li"].forEach(function (k) { if (q.has(k)) S[k] = Math.min(int(q.get(k), 11), 11); });
+  if (q.has("dw")) S.dw = int(q.get("dw"), 72);
+  if (/^[cm]$/.test(q.get("dp") || "")) S.dp = q.get("dp");
+  if (/^(30|36|60)$/.test(q.get("k") || "")) S.k = +q.get("k");
+  if (q.has("f")) {
+    S.f = [];
+    (q.get("f") || "").split("_").forEach(function (s) {
+      var a = s.split("."); if (P[a[0]] && S.f.length < 30) S.f.push([a[0], int(a[1], 300) || P[a[0]].w, int(a[2], 300) || P[a[0]].d]);
+    });
+  }
+
+  /* the inputs */
+  function fill(id) { $(id).value = S[id] ? String(S[id]) : (id === "wi" || id === "li") && (S.wf || S.lf) ? "0" : ""; }
+  ["wf", "wi", "lf", "li", "dw"].forEach(function (id) {
+    fill(id);
+    $(id).addEventListener("input", function () { S[id] = id === "wi" || id === "li" ? Math.min(int(this.value, 11), 11) : int(this.value, id === "dw" ? 72 : 60); run(); });
+  });
+  document.querySelectorAll("[data-dp]").forEach(function (b) { b.addEventListener("click", function () { S.dp = b.getAttribute("data-dp"); run(); }); });
+  document.querySelectorAll("[data-k]").forEach(function (b) { b.addEventListener("click", function () { S.k = +b.getAttribute("data-k"); run(); }); });
+  var pick = $("pick");
+  pick.innerHTML = '<option value="">Add a piece...</option>' + ORDER.map(function (k) { return '<option value="' + k + '">' + P[k].n + " (" + P[k].w + " by " + P[k].d + " in)</option>"; }).join("");
+  $("addb").addEventListener("click", function () {
+    var k = pick.value || "ot"; if (S.f.length >= 30) return;
+    S.f.push([k, P[k].w, P[k].d]); pick.value = ""; list(); run();
+    var ins = $("items").querySelectorAll("input"); if (ins.length) ins[ins.length - 2].focus();
+  });
+  var gone = null, goneAt = 0;
+  $("undob").addEventListener("click", function () { if (!gone) return; S.f.splice(goneAt, 0, gone); gone = null; $("undo").hidden = true; list(); run(); });
+  var X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  function list() {
+    var ul = $("items"); ul.innerHTML = "";
+    if (!S.f.length) { var e = document.createElement("li"); e.className = "hint"; e.textContent = "No furniture yet. Pick a piece below and tap Add."; ul.appendChild(e); }
+    S.f.forEach(function (it, i) {
+      var li = document.createElement("li"), p = P[it[0]];
+      li.innerHTML = '<div class="nm"><i>' + (i + 1) + "</i><span></span></div>" +
+        '<div class="row"><input class="fld" type="text" inputmode="numeric" maxlength="3" autocomplete="off"><span>by</span><input class="fld" type="text" inputmode="numeric" maxlength="3" autocomplete="off"><button type="button" class="x">' + X + "</button></div>" +
+        '<div class="lab"><span>width, in</span><span style="visibility:hidden">by</span><span>depth, in</span><span></span></div>';
+      li.querySelector(".nm span").textContent = p.n;
+      var ins = li.querySelectorAll("input");
+      ins[0].value = it[1]; ins[1].value = it[2];
+      ins[0].setAttribute("aria-label", p.n + " " + (i + 1) + ", width in inches");
+      ins[1].setAttribute("aria-label", p.n + " " + (i + 1) + ", depth in inches");
+      ins[0].addEventListener("input", function () { it[1] = int(this.value, 300); run(); });
+      ins[1].addEventListener("input", function () { it[2] = int(this.value, 300); run(); });
+      var x = li.querySelector(".x"); x.setAttribute("aria-label", "Take out " + p.n + " " + (i + 1));
+      x.addEventListener("click", function () {
+        gone = S.f.splice(i, 1)[0]; goneAt = i;
+        $("undot").textContent = P[gone[0]].n + " taken out."; $("undo").hidden = false;
+        list(); now();
+        var b = $("items").querySelectorAll(".x"); (b[Math.min(i, b.length - 1)] || $("undob")).focus();
+      });
+      ul.appendChild(li);
+    });
+  }
+
+  /* ---- the layout ---- */
+  var C = 4;   /* grid cell, inches */
+  function over(a, b) { return a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h; }
+  function layout(W, L, door, walk, items) {
+    var r = walk / 2, gw = Math.ceil(W / C), gh = Math.ceil(L / C), placed = [];
+    var dz = { x: door.x, y: L - door.w, w: door.w, h: door.w };   /* the door's swing, kept clear */
+    var base = new Uint8Array(gw * gh);
+    function block(g, rc, rr) {   /* mark cells whose centers are closer than rr to the rect */
+      var x0 = Math.max(0, Math.floor((rc.x - rr) / C)), x1 = Math.min(gw - 1, Math.floor((rc.x + rc.w + rr) / C));
+      var y0 = Math.max(0, Math.floor((rc.y - rr) / C)), y1 = Math.min(gh - 1, Math.floor((rc.y + rc.h + rr) / C));
+      for (var j = y0; j <= y1; j++) for (var i = x0; i <= x1; i++) {
+        var cx = i * C + C / 2, cy = j * C + C / 2;
+        var dx = Math.max(rc.x - cx, 0, cx - rc.x - rc.w), dy = Math.max(rc.y - cy, 0, cy - rc.y - rc.h);
+        if (dx * dx + dy * dy < rr * rr) g[j * gw + i] = 1;
+      }
+    }
+    for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
+      var cx = i * C + C / 2, cy = j * C + C / 2;
+      if (cx < r || cy < r || cx > W - r || cy > L - r) base[j * gw + i] = 1;
+    }
+    function flood(g) {
+      /* start: the free cell nearest the middle of the doorway */
+      var sx = door.x + door.w / 2, sy = L, best = -1, bd = 1e9, reach = (door.w + r + C) * (door.w + r + C);
+      for (var j = 0; j < gh; j++) for (var i = 0; i < gw; i++) {
+        if (g[j * gw + i]) continue;
+        var dx = i * C + C / 2 - sx, dy = j * C + C / 2 - sy, d = dx * dx + dy * dy;
+        if (d < bd && d <= reach) { bd = d; best = j * gw + i; }
+      }
+      var seen = new Uint8Array(gw * gh); if (best < 0) return seen;
+      var st = [best]; seen[best] = 1;
+      while (st.length) {
+        var c = st.pop(), ci = c % gw, cj = (c - ci) / gw;
+        if (ci > 0 && !g[c - 1] && !seen[c - 1]) { seen[c - 1] = 1; st.push(c - 1); }
+        if (ci < gw - 1 && !g[c + 1] && !seen[c + 1]) { seen[c + 1] = 1; st.push(c + 1); }
+        if (cj > 0 && !g[c - gw] && !seen[c - gw]) { seen[c - gw] = 1; st.push(c - gw); }
+        if (cj < gh - 1 && !g[c + gw] && !seen[c + gw]) { seen[c + gw] = 1; st.push(c + gw); }
+      }
+      return seen;
+    }
+    function at(seen, x, y) { var i = Math.floor(x / C), j = Math.floor(y / C); return i >= 0 && j >= 0 && i < gw && j < gh && seen[j * gw + i]; }
+    function reached(seen, p) {   /* is there a reached cell within a cell or two of the side people use? */
+      if (p.t) return true;
+      var sides = p.b || p.m || p.s ? ["n", "s", "e", "w"].filter(function (s) { return s !== p.wall; }) : [{ n: "s", s: "n", w: "e", e: "w" }[p.wall]];
+      var R = p.rect, o = r + C;
+      return sides.some(function (s) {
+        var pts = [];
+        for (var f = 0.2; f <= 0.81; f += 0.3) {
+          if (s === "s") pts.push([R.x + R.w * f, R.y + R.h + o]);
+          if (s === "n") pts.push([R.x + R.w * f, R.y - o]);
+          if (s === "e") pts.push([R.x + R.w + o, R.y + R.h * f]);
+          if (s === "w") pts.push([R.x - o, R.y + R.h * f]);
+        }
+        return pts.some(function (q) { return at(seen, q[0], q[1]); });
+      });
+    }
+    /* biggest first; middle pieces after wall pieces; tucked ones last */
+    var order = items.map(function (it, i) { return { i: i, k: it[0], w: it[1], d: it[2], p: P[it[0]] }; })
+      .filter(function (o) { return o.w > 0 && o.d > 0; })
+      .sort(function (a, b) { var ra = (a.p.t ? 3 : a.p.m ? 2 : a.p.b ? 0 : 1), rb = (b.p.t ? 3 : b.p.m ? 2 : b.p.b ? 0 : 1); return ra - rb || b.w * b.d - a.w * a.d; });
+    var g = base.slice(0), out = {}, failed = {}, step = Math.max(6, Math.round(Math.max(W, L) / 60) * 3);
+    order.forEach(function (o) {
+      var fk = o.k + o.w + "x" + o.d;
+      if (failed[fk]) { out[o.i] = { why: failed[fk] }; return; }   /* the same piece already found no spot */
+      var cands = [];
+      if (o.p.m) {
+        [[o.w, o.d], [o.d, o.w]].forEach(function (s) {
+          for (var y = 0; y + s[1] <= L; y += step) for (var x = 0; x + s[0] <= W; x += step) cands.push({ x: x, y: y, w: s[0], h: s[1], wall: "", c: Math.abs(x + s[0] / 2 - W / 2) + Math.abs(y + s[1] / 2 - L / 2) });
+        });
+        var seat = o.k === "co" && placed.filter(function (q) { return q.s; })[0];
+        if (seat) cands.forEach(function (c) {   /* about 18 inches in front of the first seat, centered on it */
+          var R = seat.rect, fx = R.x + R.w / 2, fy = R.y + R.h / 2, cx = c.x + c.w / 2, cy = c.y + c.h / 2, want;
+          if (seat.wall === "n") want = [fx, R.y + R.h + 18 + c.h / 2];
+          else if (seat.wall === "s") want = [fx, R.y - 18 - c.h / 2];
+          else if (seat.wall === "w") want = [R.x + R.w + 18 + c.w / 2, fy];
+          else want = [R.x - 18 - c.w / 2, fy];
+          c.c = Math.abs(cx - want[0]) + Math.abs(cy - want[1]) + ((seat.wall === "n" || seat.wall === "s") === (c.w >= c.h) ? 0 : 40);
+        });
+      } else {
+        [["n"], ["w"], ["e"], ["s"]].forEach(function (wl) {
+          var along = wl[0] === "n" || wl[0] === "s" ? W : L;
+          for (var a = 0; a + o.w <= along; a += 3) {
+            var rc;
+            if (wl[0] === "n") rc = { x: a, y: 0, w: o.w, h: o.d };
+            if (wl[0] === "s") rc = { x: a, y: L - o.d, w: o.w, h: o.d };
+            if (wl[0] === "w") rc = { x: 0, y: a, w: o.d, h: o.w };
+            if (wl[0] === "e") rc = { x: W - o.d, y: a, w: o.d, h: o.w };
+            var edge = Math.min(a, along - a - o.w);
+            var cost = o.p.b ? Math.abs(a + o.w / 2 - along / 2) + { n: 0, w: 20, e: 20, s: 60 }[wl[0]] : edge + (wl[0] === "s" ? 40 : 0);
+            cands.push({ x: rc.x, y: rc.y, w: rc.w, h: rc.h, wall: wl[0], c: cost });
+          }
+        });
+        if (o.p.t) {   /* beside a bed or seat if there is one */
+          var near = placed.filter(function (q) { return q.p.b || q.k === "so" || q.k === "ls" || q.k === "ac" || q.k === "se"; });
+          cands.forEach(function (c) {
+            var best = near.length ? 1e9 : 0;
+            near.forEach(function (q) { var dx = Math.max(q.rect.x - (c.x + c.w), 0, c.x - (q.rect.x + q.rect.w)), dy = Math.max(q.rect.y - (c.y + c.h), 0, c.y - (q.rect.y + q.rect.h)); best = Math.min(best, dx + dy + (q.wall === c.wall ? 0 : 30)); });
+            c.c = best + c.c * 0.01;
+          });
+        }
+      }
+      cands.sort(function (a, b) { return a.c - b.c; });
+      var done = null, why = "";
+      var big = Math.max(o.w, o.d), small = Math.min(o.w, o.d);
+      if (!(big <= Math.max(W, L) && small <= Math.min(W, L))) why = "bigger than the room";
+      for (var n = 0; !why && n < cands.length && !done; n++) {
+        var c = cands[n], rc = { x: c.x, y: c.y, w: c.w, h: c.h };
+        if (over(rc, dz)) continue;
+        if (placed.some(function (q) { return over(rc, q.rect); })) continue;
+        var g2 = g.slice(0); block(g2, rc, r);
+        var seen = flood(g2), mine = { k: o.k, p: o.p, rect: rc, wall: c.wall, b: o.p.b, m: o.p.m, t: o.p.t, s: o.p.s };
+        if (!reached(seen, mine)) continue;
+        if (placed.some(function (q) { return !reached(seen, q); })) continue;
+        done = mine; g = g2;
+      }
+      if (done) { placed.push(done); out[o.i] = done; }
+      else out[o.i] = { why: failed[fk] = why || "no spot left with a walkway to it" };
+    });
+    var seen = flood(g), floor = 0;
+    placed.forEach(function (q) { floor += q.rect.w * q.rect.h; });
+    /* a clear 60-inch circle anywhere the walkway reaches */
+    var g60 = base.slice(0), turn = false;
+    if (walk < 60) {
+      g60 = new Uint8Array(gw * gh);
+      for (var jj = 0; jj < gh; jj++) for (var ii = 0; ii < gw; ii++) { var x0 = ii * C + C / 2, y0 = jj * C + C / 2; if (x0 < 30 || y0 < 30 || x0 > W - 30 || y0 > L - 30) g60[jj * gw + ii] = 1; }
+      placed.forEach(function (q) { block(g60, q.rect, 30); });
+      for (var z = 0; z < g60.length && !turn; z++) if (!g60[z] && seen[z]) turn = true;
+      if (!turn) for (var z2 = 0; z2 < g60.length; z2++) if (!g60[z2]) { turn = "elsewhere"; break; }
+    } else turn = Array.prototype.some.call(seen, function (v) { return v; });
+    return { placed: placed, out: out, seen: seen, gw: gw, gh: gh, floor: floor, turn: turn, dz: dz, n: order.length };
+  }
+
+  /* ---- the drawing ---- */
+  var last = {};
+  function draw(W, L, res, door) {
+    var s = $("svg"); while (s.firstChild) s.removeChild(s.firstChild);
+    var VW = 500, pad = 18, sc = Math.min((VW - pad * 2) / W, 420 / L), w = W * sc, h = L * sc, VH = Math.round(h + pad * 2 + 22);
+    s.setAttribute("viewBox", "0 0 " + VW + " " + VH);
+    var ox = (VW - w) / 2, oy = pad;
+    /* the walkway */
+    var gw = res.gw, pth = "", sw = new Uint8Array(gw * res.gh), rr = Math.floor(S.k / 2 / C);
+    for (var c0 = 0; c0 < res.seen.length; c0++) if (res.seen[c0]) {   /* where the walker's center goes, widened to the walker */
+      var ci = c0 % gw, cj = (c0 - ci) / gw;
+      for (var b = -rr; b <= rr; b++) for (var a2 = -rr; a2 <= rr; a2++) {
+        if (a2 * a2 + b * b > rr * rr) continue;
+        var ii = ci + a2, jj = cj + b; if (ii >= 0 && jj >= 0 && ii < gw && jj < res.gh) sw[jj * gw + ii] = 1;
+      }
+    }
+    for (var j = 0; j < res.gh; j++) {
+      var run0 = -1;
+      for (var i = 0; i <= gw; i++) {
+        var on = i < gw && sw[j * gw + i];
+        if (on && run0 < 0) run0 = i;
+        if (!on && run0 >= 0) { pth += "M" + (ox + run0 * C * sc).toFixed(1) + " " + (oy + j * C * sc).toFixed(1) + "h" + ((i - run0) * C * sc).toFixed(1) + "v" + (C * sc + 0.3).toFixed(1) + "h-" + ((i - run0) * C * sc).toFixed(1) + "z"; run0 = -1; }
+      }
+    }
+    el("rect", { x: ox, y: oy, width: w, height: h, fill: "#1F3B29" }, s);
+    if (pth) el("path", { d: pth, fill: "#52B978", "fill-opacity": 0.22 }, s);
+    el("rect", { x: ox, y: oy, width: w, height: h, fill: "none", stroke: "#F2E8D5", "stroke-width": 4 }, s);
+    /* the door */
+    var dx = ox + door.x * sc, dwp = door.w * sc;
+    el("line", { x1: dx, y1: oy + h, x2: dx + dwp, y2: oy + h, stroke: "#172F20", "stroke-width": 6 }, s);
+    el("path", { d: "M" + dx + " " + (oy + h) + " v-" + dwp + " a" + dwp + " " + dwp + " 0 0 1 " + dwp + " " + dwp, fill: "none", stroke: "#F2E8D5", "stroke-width": 1.6, "stroke-dasharray": "4 4" }, s);
+    var dt = el("text", { x: dx + dwp / 2, y: oy + h + 18, fill: "rgba(255,255,255,.8)", "text-anchor": "middle", "font-size": 13, "font-weight": 700, "font-family": "system-ui,sans-serif" }, s); dt.textContent = "door";
+    /* the pieces */
+    S.f.forEach(function (it, i) {
+      var q = res.out[i]; if (!q || !q.rect) return;
+      var R = q.rect, x = ox + R.x * sc, y = oy + R.y * sc, rw = R.w * sc, rh = R.h * sc;
+      el("rect", { x: x + 1, y: y + 1, width: Math.max(rw - 2, 1), height: Math.max(rh - 2, 1), rx: 4, fill: "#EADFC9", stroke: "#172F20", "stroke-width": 1.5 }, s);
+      if (q.b) {   /* pillows at the head */
+        var hw = q.wall === "n" || q.wall === "s", pw = (hw ? rw : rh) * 0.38, pd = Math.min(12 * sc, (hw ? rh : rw) * 0.2);
+        for (var k = 0; k < 2; k++) {
+          var a = (hw ? rw : rh) * (k ? 0.56 : 0.06);
+          var px = q.wall === "n" ? [x + a, y + 4, pw, pd] : q.wall === "s" ? [x + a, y + rh - 4 - pd, pw, pd] : q.wall === "w" ? [x + 4, y + a, pd, pw] : [x + rw - 4 - pd, y + a, pd, pw];
+          el("rect", { x: px[0], y: px[1], width: px[2], height: px[3], rx: 3, fill: "none", stroke: "#23673C", "stroke-width": 1.4 }, s);
+        }
+      }
+      var fs = Math.max(11, Math.min(18, Math.min(rw, rh) * 0.55));
+      var t = el("text", { x: x + rw / 2, y: y + rh / 2 + fs * 0.35, fill: "#14281B", "text-anchor": "middle", "font-size": fs, "font-weight": 850, "font-family": "system-ui,sans-serif" }, s);
+      t.textContent = String(i + 1);
+    });
+    var lb = el("text", { x: VW / 2, y: oy - 5, fill: "rgba(255,255,255,.7)", "text-anchor": "middle", "font-size": 12, "font-weight": 700, "font-family": "system-ui,sans-serif" }, s);
+    lb.textContent = feet(W) + " wide";
+  }
+
+  function fact(id, b, t) { var li = $(id); li.querySelector("b").textContent = b; li.querySelector("span").textContent = t; }
+
+  var timer = 0;
+  function run() { clearTimeout(timer); timer = setTimeout(now, 60); }
+  function now() {
+    document.querySelectorAll("[data-dp]").forEach(function (b) { var on = b.getAttribute("data-dp") === S.dp; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    document.querySelectorAll("[data-k]").forEach(function (b) { var on = +b.getAttribute("data-k") === S.k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("khint").textContent = S.k === 30 ? "30 inches: you can walk through sideways with a laundry basket." : S.k === 36 ? "36 inches: the width the ADA standards use for a walking route." : "60 inches: the circle the ADA standards give a wheelchair to turn around. Also room for a stroller, or two people passing.";
+    var W = S.wf * 12 + S.wi, L = S.lf * 12 + S.li;
+    /* the address */
+    try {
+      var p = new URLSearchParams();
+      ["wf", "wi", "lf", "li", "dw"].forEach(function (k) { if (S[k]) p.set(k, S[k]); });
+      p.set("dp", S.dp); p.set("k", S.k);
+      p.set("f", S.f.map(function (it) { return it.join("."); }).join("_"));
+      history.replaceState(null, "", "?" + p.toString());
+    } catch (e) {}
+    var kick = $("kick"), big = $("big"), small = $("small");
+    if (W < 36 || L < 36) {
+      kick.textContent = ""; big.textContent = "Type the room's size"; small.textContent = "Width along the door wall, and length to the far wall.";
+      var s = $("svg"); while (s.firstChild) s.removeChild(s.firstChild); s.setAttribute("viewBox", "0 0 500 40");
+      ["f-a", "f-b", "f-c", "f-d"].forEach(function (id) { $(id).hidden = true; });
+      last = { kick: "", big: "", small: "" }; return;
+    }
+    ["f-a", "f-b", "f-c", "f-d"].forEach(function (id) { $(id).hidden = false; });
+    var dwid = Math.min(S.dw || 32, W - 8);
+    var door = { w: dwid, x: S.dp === "m" ? Math.round((W - dwid) / 2) : Math.min(4, W - dwid) };
+    var res = layout(W, L, door, S.k, S.f);
+    var miss = [], ok = 0, lines = [];
+    S.f.forEach(function (it, i) {
+      var q = res.out[i]; if (!(it[1] > 0 && it[2] > 0)) return;
+      if (q && q.rect) ok++; else miss.push((i + 1) + ", " + (P[it[0]].sn || P[it[0]].n.toLowerCase()) + " (" + (q ? q.why : "no size") + ")");
+    });
+    kick.textContent = feet(W) + " by " + feet(L) + ", " + plural(res.n, "piece") + ", " + S.k + " in walkway";
+    if (!res.n) { big.textContent = "Add your furniture"; small.textContent = "Pick each piece below. The room is drawn with the door at the bottom."; }
+    else if (!miss.length) { big.textContent = res.n === 1 ? "Yes, it fits." : "Yes, it all fits."; small.textContent = "One way to lay it out is drawn below, door at the bottom. The shaded floor is where a " + S.k + "-inch walkway reaches."; }
+    else if (ok) { big.textContent = "All but " + plural(miss.length, "piece") + "."; small.textContent = "Doesn't fit: " + miss.join("; ") + ". Try a smaller piece, the other door choice, or a narrower walkway."; }
+    else { big.textContent = "It doesn't fit."; small.textContent = "Doesn't fit: " + miss.join("; ") + "."; }
+    draw(W, L, res, door);
+    var area = W * L;
+    fact("f-a", "Floor covered", Math.round(res.floor / 144) + " of " + Math.round(area / 144) + " square feet, " + Math.round(res.floor / area * 100) + "% of the floor.");
+    fact("f-b", "Walkway", !ok ? "Nothing fits yet, so there's nothing to walk to." : miss.length ? "Every piece that's drawn can be reached from the door on a " + S.k + "-inch walkway." : "Every piece can be reached from the door on a " + S.k + "-inch walkway.");
+    fact("f-c", "Room to turn around", res.turn === true ? "Yes: there's a clear 5-foot circle on the floor, room to turn a wheelchair or a stroller, or set down an armful of boxes." : res.turn === "elsewhere" ? "There's a clear 5-foot circle, but a " + S.k + "-inch walkway doesn't reach it." : "No clear 5-foot circle is left on the floor.");
+    var biggest = S.f.reduce(function (m, it) { return it[1] * it[2] > (m ? m[1] * m[2] : 0) ? it : m; }, null);
+    fact("f-d", "Before moving day", biggest ? "Measure the doorways on the way in, too. The " + (P[biggest[0]].sn || P[biggest[0]].n.toLowerCase()) + " is the biggest piece; check it goes through the door." : "Measure the doorways on the way in, too.");
+    last = { kick: kick.textContent, big: big.textContent, small: small.textContent };
+  }
+  list(); now();
+
+  /* ---- share ---- */
+  function wrap(g, text, x, y, max, lh) {
+    var words = text.split(" "), line = "";
+    words.forEach(function (w) { var t = line ? line + " " + w : w; if (g.measureText(t).width > max && line) { g.fillText(line, x, y); y += lh; line = w; } else line = t; });
+    if (line) g.fillText(line, x, y); return y + lh;
+  }
+  function picture() {
+    var cv = document.createElement("canvas"), Z = 1080; cv.width = Z; cv.height = Z;
+    var g = cv.getContext("2d"), FN = '-apple-system,"SF Pro Rounded","Segoe UI",system-ui,sans-serif';
+    g.fillStyle = "#172F20"; g.fillRect(0, 0, Z, Z);
+    g.fillStyle = "#EADFC9"; g.save(); g.translate(0, 70); g.rotate(-0.025); g.fillRect(-20, 0, Z + 40, 34); g.restore();
+    g.textAlign = "center";
+    g.fillStyle = "rgba(255,255,255,.85)"; g.font = "700 42px " + FN; g.fillText("Will my furniture fit in the room?", Z / 2, 230);
+    g.fillStyle = "rgba(255,255,255,.75)"; g.font = "600 36px " + FN;
+    var y = wrap(g, last.kick || "", Z / 2, 320, 920, 48);
+    g.fillStyle = "#F2E8D5"; g.font = "850 92px " + FN;
+    y = wrap(g, last.big || "", Z / 2, y + 60, 960, 104);
+    g.fillStyle = "rgba(255,255,255,.85)"; g.font = "600 34px " + FN;
+    wrap(g, (last.small || "").slice(0, 220), Z / 2, y + 20, 900, 48);
+    g.fillStyle = "rgba(255,255,255,.85)"; g.font = "600 32px " + FN; g.fillText("Work out yours, free:", Z / 2, 940);
+    g.fillStyle = "#fff"; g.font = "800 40px " + FN; g.fillText("packedrabbit.com/room-fit", Z / 2, 995);
+    return cv;
+  }
+  $("share").addEventListener("click", function () {
+    var url = location.origin + location.pathname + location.search, text = (last.kick ? last.kick + ": " : "") + (last.big || "").toLowerCase() + " Work out yours, free:";
+    var cv = picture(); if (typeof prBrand === "function") cv = prBrand(cv);
+    cv.toBlob(function (blob) {
+      var file = blob && typeof File !== "undefined" ? new File([blob], "room-fit.png", { type: "image/png" }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: text + " " + url }).catch(function () {});
+      else if (navigator.share) navigator.share({ title: "Will my furniture fit in the room?", text: text, url: url }).catch(function () {});
+      else if (blob) { var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "room-fit.png"; document.body.appendChild(a); a.click(); a.remove(); }
+    }, "image/png");
+  });
+})();
+</script>
+<script>
+/* Embedded on someone else's page: no site header or footer, links open in a
+   new tab, a credit line at the end, and the height told to the host page. */
+(function () {
+  if (!document.documentElement.classList.contains("embed")) return;
+  document.querySelectorAll("a[href]").forEach(function (a) { a.target = "_blank"; a.rel = "noopener"; });
+  var m = document.querySelector("main") || document.body;
+  var c = document.createElement("a");
+  c.className = "embed-credit"; c.target = "_blank"; c.rel = "noopener";
+  c.href = "https://packedrabbit.com" + location.pathname;
+  c.textContent = "Free tool by The Packed Rabbit";
+  if (!/[?&]hub\b/.test(location.search)) m.appendChild(c);
+  function tell() { try { parent.postMessage({ prEmbedHeight: Math.ceil(document.documentElement.scrollHeight) }, "*"); } catch (e) {} }
+  tell(); addEventListener("load", tell); addEventListener("resize", tell);
+  if (window.ResizeObserver) new ResizeObserver(tell).observe(document.body);
+})();
+</script>
+<script src="../brand.js"></script>
+<script src="../nav.js" defer></script>
+
+<section class="last" id="last" aria-label="Contact and links">
+  <img src="../img/wordmark-cream.png" alt="The Packed Rabbit" width="190" height="50" loading="lazy">
+  <h2>Questions? Write to us.</h2>
+  <a class="mail" href="mailto:hello@packedrabbit.com">hello@packedrabbit.com</a>
+  <nav aria-label="More from The Packed Rabbit">
+    <a href="../tools/">Free moving tools</a><a href="../answers/">What I wish I'd known</a>
+    <a href="../business/">For businesses</a><a href="../price.html">Price</a>
+    <a href="../privacy.html">Privacy</a><a href="../terms.html">Terms and refunds</a>
+  </nav>
+  <div class="soc" aria-label="Follow The Packed Rabbit">
+    <a href="https://www.facebook.com/1403706312824938" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 21v-7.5h2.6l.4-3H14V8.6c0-.9.3-1.5 1.6-1.5H17V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8.3v3H11V21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></a>
+    <a href="https://www.instagram.com/thepackedrabbit/" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.2" fill="currentColor"/></svg></a>
+    <a href="https://www.tiktok.com/@thepackedrabbit" rel="noopener" aria-label="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.5 2.8 2.4 4.6 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a href="https://www.youtube.com/@thepackedrabbit" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.3v5.4l4.6-2.7z" fill="currentColor"/></svg></a>
+  </div>
+  <p class="lead">Made by someone who was moving, not by a moving company. We don't sell your number, we don't take a cut from movers, and your list stays on your phone.</p>
+  <small>&copy; 2026 The Packed Rabbit</small>
+</section>
+</body>
+</html>
