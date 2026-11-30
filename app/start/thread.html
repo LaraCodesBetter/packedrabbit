@@ -1592,7 +1592,7 @@ const P={
     const words=hit?[]:tryWords(), chips=words.length?`<div class="chips" role="group" aria-label="Words from your boxes">${words.map(w=>`<button class="choice ${q===w?'on':''}" data-tq="${esc(w)}" aria-pressed="${q===w}">${esc(w)}</button>`).join('')}</div>`:'';
     const ph=hit&&!isPriv(hit)?(hit.photo||(hit.photos||[])[0]||''):'';
     const found=hit?`<div class="tryhit">${ph?`<img class="tryph" src="${ph}" alt="Inside ${esc(hit.code)}">`:''}<p class="tryc"><b>${esc(hit.code)}</b>${hit.words&&!isPriv(hit)?`: ${esc(hit.words)}`:''}</p><p class="hint" style="margin-top:2px">${isStore()&&keptSay(hit)?esc(keptSay(hit)):`${isStore()&&hit.dest&&!/^(Donate|Sell|Not sure)$/.test(hit.dest)?`Kept in the ${esc(lc(hit.dest))}`:`From the ${esc(lc(hit.room))}${hit.dest&&hit.dest!==hit.room&&!/^(Donate|Sell|Not sure)$/.test(hit.dest)?`, going to the ${esc(lc(hit.dest))}`:''}`}.`}</p></div>`
-      :(q?`<p class="hint" role="status">Nothing in your ${isStore()?'bins':'boxes'} says "${esc(q)}". Try a word you wrote.</p>`:'');
+      :(q?qMiss(q,tryHits,'Try a word you wrote.'):'');
     /* owner, 24 Nov 2026: a trial, not a gift. "Try it with your first three boxes", never "free boxes" */
     const price=hit?`<p class="trylead"><b>Try it with your first three ${isStore()?'bins':'boxes'}. Then $9.99 a month.</b> Cancel anytime, and everything you entered stays yours to look at.</p><div class="plans"><button class="plan m" data-plan="month">Make it yours for $9.99 a month</button></div><button class="link stay" id="tryCode">I have a code</button><button class="link stay" id="tryNot">Not now</button><p class="hint" style="margin-top:4px">Renews monthly until you cancel. Cancel anytime.</p>`:'';
     return ({say:hit?'Found it.':last.code?`${esc(last.code)} is saved.`:'', h:hit?`${esc(cap1(q))}? It's in ${esc(hit.code)}.`:(isStore()?'Which bin is it in? Try it.':'Which box is it in? Try it.'), sub:hit?'':(isStore()?'Tap something you just saved, or type it.':'Tap something you just packed, or type it.'),
@@ -1741,7 +1741,7 @@ const P={
       <button class="cta" data-go="start">${isStore()?(n?'Add a bin':'Add my first bin'):n?'Pack a box':'Pack my first box'}</button>${free<3&&free>0?`<p class="hint" style="text-align:center">Try it with your first three ${isStore()?'bins':'boxes'}: ${free} more to go.</p>`:''}
       ${n>1?`<button class="choice" style="width:100%;margin-top:10px" id="mbFlip">Look through them one by one</button>`:''}
       <button class="choice" style="width:100%;margin-top:10px" id="mbBig">Something won't fit in a box</button>
-      <div id="mbres" aria-live="polite" style="margin-top:6px">${q&&!hit.length&&!bigHit.length?'<p class="sub" style="max-width:none">Nothing listed matches that. Try another word from the box.'+privNote()+'</p>':''}${hit.length?`<ul class="list">${hit.slice(0,q?20:6).map(boxRow).join('')}</ul>`:''}${bigHit.length?`<ul class="list">${bigHit.map(b=>`<li><em><b style="color:var(--ink)">${esc(b.what)}</b></em><span>${esc(b.room||'Big stuff')}</span></li>`).join('')}</ul>`:''}${!q&&n>6?`<p class="hint">Showing the last 6. Type to find any of the ${n}.</p>`:''}</div>
+      <div id="mbres" aria-live="polite" style="margin-top:6px">${q&&!hit.length&&!bigHit.length?'<p class="sub" style="max-width:none">Nothing listed matches that.'+(privNote()||' Try another word from the box.')+'</p>'+nearBtn(q,v=>S.boxes.filter(b=>qHas(btext(b),v))):''}${hit.length?`<ul class="list">${hit.slice(0,q?20:6).map(boxRow).join('')}</ul>`:''}${bigHit.length?`<ul class="list">${bigHit.map(b=>`<li><em><b style="color:var(--ink)">${esc(b.what)}</b></em><span>${esc(b.room||'Big stuff')}</span></li>`).join('')}</ul>`:''}${!q&&n>6?`<p class="hint">Showing the last 6. Type to find any of the ${n}.</p>`:''}</div>
       <button class="link" id="mbApp">${isStore()?'Open the full app':'The rest of my move'}</button>`}); },
   /* owner, 8 Nov: boxes not yet unpacked are "the vault"; a box leaves the vault when it's unpacked.
    Owner, 8 Nov, unpacking: "I want to be able to swipe from box to box ... see the full picture ...
@@ -2343,7 +2343,7 @@ function wire(id){
   if(id==='homeRooms'){ phone.querySelectorAll('[data-hr]').forEach(b=>b.onclick=()=>{ const r=b.dataset.hr, i=S.homeRooms.indexOf(r); i<0?S.homeRooms.push(r):S.homeRooms.splice(i,1); b.classList.toggle('on'); b.setAttribute('aria-pressed',i<0); $('#hrNext').disabled=!S.homeRooms.length; });
     $('#hrmore').onchange=e=>{ const r=e.target.value; if(!S.homeRooms.includes(r)) S.homeRooms.push(r); show('homeRooms',true); };
     $('#hrNext').onclick=()=>{ S.homeRooms.sort((a,b)=>ROOMSEQ(a)-ROOMSEQ(b)); S.roomsAsked=true; show('bigSaved'); }; }
-  if(id==='learnFind'){ const i=$('#tryfind'), out=$('#tryres'); i.oninput=()=>{ const q=i.value.trim().toLowerCase(); /* tester, 29 Nov #1: "where's my kettle" found nothing here, though box 3's search answered it. The same matching (qHas) as every other search. */ const qm=(x,q)=>qWords(q).length?qHas(x,q):String(x).toLowerCase().includes(q); const hit=q?S.boxes.filter(b=>qm((isPriv(b)?'':b.words)+' '+b.room+' '+b.code+(isStore()?' '+keptOf(b)+' '+spotOf(b):''),q)):[]; out.innerHTML=q?(hit.length?`<ul class="list">${hit.map(boxRow).join('')}</ul>`:'<p class="sub" style="max-width:none">Nothing yet. Try a word from your first box.</p>'):''; }; }
+  if(id==='learnFind'){ const i=$('#tryfind'), out=$('#tryres'); i.oninput=()=>{ const q=i.value.trim().toLowerCase(); /* tester, 29 Nov #1: "where's my kettle" found nothing here, though box 3's search answered it. The same matching (qHas) as every other search. */ const qm=(x,q)=>qWords(q).length?qHas(x,q):String(x).toLowerCase().includes(q); const hit=q?S.boxes.filter(b=>qm((isPriv(b)?'':b.words)+' '+b.room+' '+b.code+(isStore()?' '+keptOf(b)+' '+spotOf(b):''),q)):[]; const find=v=>S.boxes.filter(b=>qm((isPriv(b)?'':b.words)+' '+b.room+' '+b.code+(isStore()?' '+keptOf(b)+' '+spotOf(b):''),v)); out.innerHTML=q?(hit.length?`<ul class="list">${hit.map(boxRow).join('')}</ul>`:qMiss(q,find,`Try a word from your first ${isStore()?'bin':'box'}.`)):''; }; out.onclick=e=>{ const b=e.target.closest('[data-near]'); if(b){ i.value=b.dataset.near; i.oninput(); i.focus(); } }; }
   if(id==='bigPick'){
     phone.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{ const x=b.dataset.pick, i=S.pick.indexOf(x); i<0?S.pick.push(x):S.pick.splice(i,1); b.classList.toggle('on'); b.setAttribute('aria-pressed',i<0); $('#pickNext').disabled=!S.pick.length; });
     const add=x=>{ x=canon(x); if(!x) return; if(!S.pick.includes(x)) S.pick.push(x); const sc=phone.querySelector('.chips').scrollTop; show('bigPick',true); phone.querySelector('.chips').scrollTop=9999; };
@@ -2408,6 +2408,7 @@ function wire(id){
   if($('#howInstall')) $('#howInstall').onclick=()=>{ if(window.__embed) parent.postMessage('pr-install','*'); };
   if(id==='tryit'){ const go=v=>{ S.tq=v; if(v&&tryHits(v).length) S.tried=true; show('tryit',true); };
     phone.querySelectorAll('[data-tq]').forEach(b=>b.onclick=()=>go(b.dataset.tq));
+    phone.querySelectorAll('[data-near]').forEach(b=>b.onclick=()=>{ go(b.dataset.near); const j=$('#tq'); if(j) j.focus(); });
     const i=$('#tq'); let t=null; i.oninput=()=>{ clearTimeout(t); t=setTimeout(()=>{ go(i.value); const j=$('#tq'); if(j){ j.focus(); j.setSelectionRange(j.value.length,j.value.length); } },500); };
     $('#tryNot').onclick=()=>{ S.tried=true; show('boxSaved'); };
     { const tc=$('#tryCode'); if(tc) tc.onclick=()=>toApp('?go=pack'); } /* panel, 25 Nov 2026: a resident with a code nearly paid; the code button now sits beside the price */
@@ -2577,8 +2578,9 @@ function wire(id){
         const hit=S.boxes.filter(b=>has(btext(b))), bh=S.big.filter(b=>has(b.what+' '+(b.room||'')));
         /* owner, 12 Nov: say what the list is, and one tap back to the rooms */
         const k=hit.length+bh.length, clr=' <button type="button" class="link" id="hqClear">Clear</button>';
-        res.innerHTML=(!k?`<p class="lsub" style="font-size:17px">Nothing listed matches that. Try another word from the box.${privNote()}${clr}</p>`:`<p class="lsub" style="font-size:17px">${k} ${k===1?'match':'matches'} for “${esc(hf.value.trim())}”.${clr}</p>`)+(hit.length?`<ul class="list">${hit.slice(0,40).map(b=>boxRow(b,hf.value)).join('')}</ul>${hit.length>40?`<p class="lsub" style="font-size:17px">And ${hit.length-40} more. Add a word to narrow it down.</p>`:''}`:'')+(bh.length?`<ul class="list">${bh.slice(0,12).map(b=>`<li class="tap" tabindex="0" role="button" data-bpiece="${S.big.indexOf(b)}"><em><b style="color:var(--ink)">${esc(b.what)}</b></em><span>${esc(STAYW[b.plan]?'Staying behind':b.room||'Big stuff')}</span></li>`).join('')}</ul>`:'');
+        res.innerHTML=(!k?`<p class="lsub" style="font-size:17px">Nothing listed matches that.${privNote()||' Try another word from the box.'}${clr}</p>${nearBtn(q,v=>S.boxes.filter(b=>qHas(btext(b),v)))}`:`<p class="lsub" style="font-size:17px">${k} ${k===1?'match':'matches'} for “${esc(hf.value.trim())}”.${clr}</p>`)+(hit.length?`<ul class="list">${hit.slice(0,40).map(b=>boxRow(b,hf.value)).join('')}</ul>${hit.length>40?`<p class="lsub" style="font-size:17px">And ${hit.length-40} more. Add a word to narrow it down.</p>`:''}`:'')+(bh.length?`<ul class="list">${bh.slice(0,12).map(b=>`<li class="tap" tabindex="0" role="button" data-bpiece="${S.big.indexOf(b)}"><em><b style="color:var(--ink)">${esc(b.what)}</b></em><span>${esc(STAYW[b.plan]?'Staying behind':b.room||'Big stuff')}</span></li>`).join('')}</ul>`:'');
         { const c=res.querySelector('#hqClear'); if(c) c.onclick=()=>{ hf.value=''; draw(); hf.focus(); }; }
+        { const nb=res.querySelector('[data-near]'); if(nb) nb.onclick=()=>{ hf.value=nb.dataset.near; draw(); hf.focus(); }; }
         res.querySelectorAll('[data-box]').forEach(li=>li.onclick=()=>{ const b=S.boxes[+li.dataset.box]; if(!b) return; S.flipQ=hf.value.trim(); S.flipSet='q'; S.fx=Math.max(0,flipList().indexOf(b)); S.fpi=0; show('flip'); });
         res.querySelectorAll('[data-bpiece]').forEach(li=>li.onclick=()=>{ const b=S.big[+li.dataset.bpiece]; if(!b) return; if(b.appId) toApp('?big='+encodeURIComponent(b.appId)); else openSheet('Furniture',li); }); };
       hf.addEventListener('input',draw); if(hf.value) draw(); } }
@@ -2587,6 +2589,7 @@ function wire(id){
   if(id==='vrooms'){ phone.querySelectorAll('[data-vroom]').forEach(b=>b.onclick=()=>{ S.find=''; S.roomOnly=b.dataset.vroom; show('myBoxes'); });
     { const b=$('#vAll'); if(b) b.onclick=()=>{ S.find=''; S.roomOnly=''; show('myBoxes'); }; } }
   if(id==='myBoxes'){ const i=$('#mbfind'); if(i){ i.oninput=()=>{ S.find=i.value; const at=i.selectionStart; show('myBoxes',true); const j=$('#mbfind'); if(j){ j.focus(); try{ j.setSelectionRange(at,at); }catch(e){} } }; }
+    { const nb=phone.querySelector('#mbres [data-near]'); if(nb) nb.onclick=()=>{ S.find=nb.dataset.near; show('myBoxes',true); const j=$('#mbfind'); if(j) j.focus(); }; }
     /* a box in the results opens the flip-through at that box, among the others that matched */
     phone.querySelectorAll('#mbres [data-box]').forEach(li=>li.onclick=()=>{ const b=S.boxes[+li.dataset.box]; if(!b) return; const q=(S.find||'').trim();
       S.flipQ=q; S.flipSet=q?'q':'all'; S.fx=Math.max(0,flipList().indexOf(b)); S.fpi=0; show('flip'); });
@@ -3328,7 +3331,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v470, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v471, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
@@ -3350,6 +3353,18 @@ const qHas=(text,q)=>{ const ws=Array.isArray(q)?q:qWords(q); if(!ws.length) ret
   return ws.every(w=>{ const wn=w.replace(/[^a-z0-9]/g,''), one=w.length>3?w.replace(/(es|s)$/,''):w; return t.includes(w)||(wn&&tn.includes(wn))||t.includes(one)||qForms(w).some(f=>t.includes(f))||(QSYN[w]||QSYN[one]||[]).some(x=>t.includes(x)); }); };
 /* tester, 29 Nov 2026 #3: "scarf" didn't find "scarves". The other ways an everyday word is written (the full app's qForms). */
 const qForms=w=>{ w=String(w||''); if(w.length<=3) return []; return [w.replace(/ies$/,'y'),w.replace(/([^aeiou])y$/,'$1ies'),w.replace(/fe?$/,'ves'),w.replace(/ves$/,'f'),w.replace(/ves$/,'fe')].filter(f=>f!==w); };
+/* tester, 30 Nov 2026 #5: a one-letter typo ("ketle") found nothing. The nearest word she wrote (one letter off, two
+   for long words) is offered as "Did you mean kettle?"; it never changes what was typed. The same as the full app's qNear. */
+const qEdits=(a,b,max)=>{ if(Math.abs(a.length-b.length)>max) return max+1; const d=[]; for(let i=0;i<=a.length;i++){ d[i]=[i]; for(let j=1;j<=b.length;j++) d[i][j]=i?0:j; }
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++){ d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1)); if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1]) d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1); }
+  return d[a.length][b.length]; };
+const qNear=(q,texts)=>{ const ws=qWords(q); if(!ws.length) return ''; const all=texts.map(t=>String(t||'')).join(' ').toLowerCase().replace(/[’']/g,''), vocab=[...new Set(all.split(/[^a-z0-9]+/).filter(v=>v.length>=3))]; let ch=false;
+  const out=ws.map(w=>{ if(w.length<4||qHas(all,[w])) return w; const max=w.length>=7?2:1; let best='',bd=max+1; vocab.forEach(v=>{ const d=qEdits(w,v,max); if(d<bd){ bd=d; best=v; } }); if(!best) return w; ch=true; return best; });
+  return ch?out.join(' '):''; };
+/* tester, 30 Nov 2026 #5: when nothing matches, every walk search says it the same way: the words searched (not
+   "where's my"), the private box line the full app uses, and the nearest word as a button. */
+const qMiss=(q,find,tail)=>{ const ws=qWords(q), said=ws.length?ws.join(' '):String(q||'').trim(), pn=privNote(), nb=nearBtn(q,find);
+  return `<p class="hint" role="status">Nothing in your ${isStore()?'bins':'boxes'} says "${esc(said)}".${pn}${nb||pn?'':' '+tail}</p>${nb}`; };
 /* break panel, 22 Nov: "xmas", "holiday" and "camping" found nothing, though the box said ornaments, lights and tent.
    A few everyday words also find what people actually write on a box. */
 const QSYN={xmas:['christmas','ornament','stocking','wreath'],christmas:['xmas','ornament','stocking','wreath','nativity'],holiday:['christmas','xmas','ornament','halloween','hanukkah','menorah','wreath','lights','decoration','seasonal'],holidays:['christmas','xmas','ornament','halloween','hanukkah','menorah','wreath','lights','decoration','seasonal'],
@@ -3357,7 +3372,9 @@ const QSYN={xmas:['christmas','ornament','stocking','wreath'],christmas:['xmas',
   halloween:['costume','pumpkin','spooky','decoration'],costumes:['costume','dress up','dress-up'],winter:['coat','boots','gloves','scarf','snow'],summer:['pool','beach','swim','fan'],baby:['crib','bottle','onesie','nursery'],
   office:['printer','scanner','monitor','desk','files','paper'],paperwork:['files','documents','papers','folder'],tools:['drill','hammer','wrench','screwdriver','toolbox'],kitchen:['pots','pans','dishes','plates','mugs','utensils']};
 /* a private box keeps what's inside out of search, so say there may be one, rather than "nothing" */
-const privNote=()=>{ const k=S.boxes.filter(b=>isPriv(b)&&!b.unpacked).length; return k?` ${k===1?'One private box keeps':`${k} private boxes keep`} what's inside out of search; open ${k===1?'it':'them'} by number to look.`:''; };
+/* tester, 30 Nov 2026 #5: the same private box line as the full app and /crew/ */
+const privNote=()=>{ const k=S.boxes.filter(b=>isPriv(b)&&!b.unpacked).length, bx=isStore()?'bin':'box'; return k?' '+(k===1?`One private ${bx} may hold it: search doesn't read inside it.`:`${k} private ${bx==='bin'?'bins':'boxes'} may hold it: search doesn't read inside them.`):''; };
+const nearBtn=(q,find)=>{ const nw=qNear(q,S.boxes.filter(b=>!isPriv(b)).map(b=>b.words)); return nw&&find(nw).length?`<button class="choice" data-near="${esc(nw)}">Did you mean "${esc(nw)}"?</button>`:''; };
 function btext(b){ return [isPriv(b)?'':b.words,isPriv(b)?'':(b.flags||[]).join(' '),b.room,b.code,b.putAway||''].concat((b.iput||[]).map(x=>x[1])).concat(isStore()?[keptOf(b),spotOf(b)]:[]).join(' '); }
 function putOf(b,q){ if(!b||!b.unpacked) return ''; const qw=String(q||'').toLowerCase().split(/[\s,]+/).filter(Boolean);
   const it=qw.length&&(b.iput||[]).find(x=>qw.every(w=>(x[0]+' '+x[1]).toLowerCase().includes(w)));
@@ -3590,7 +3607,7 @@ const SIZEN={XS:'Extra small',S:'Small',M:'Medium',L:'Large',XL:'Extra large',Cu
 const pieces=b=>{ const s=b.size||''; if(/[″×]|inch/.test(s)) return 1; if(/^Lamps$/.test(b.what)) return (s.match(/\d+/g)||['1']).reduce((a,x)=>a+ +x,0); if(/^Sectional$|Nightstands|End tables|^Chairs$|chairs|Barstools/.test(b.what)||COUNTED.test(b.what)){ const m=s.match(/\d+/); return m?+m[0]:1; } return 1; };
 function boxRow(b,q){ q=typeof q==='string'?q:(S.find||''); const pt=putOf(b,q); const rc=rcolOf(b.code); return `<li class="tap${rc?' rcb':''}" tabindex="0" role="button" data-box="${S.boxes.indexOf(b)}"${rc?` style="--rc:${rc}"`:''}>${b.photo&&!isPriv(b)?`<img class="thumb" src="${b.photo}" alt="">`:`<svg class="thumb" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="10" width="28" height="24" rx="2" fill="var(--f1)" stroke="var(--ink)" stroke-width="2"/><rect x="17" y="10" width="6" height="9" fill="var(--tape)"/>${rc?`<rect x="10" y="22" width="20" height="8" rx="1" fill="${rc}"/>`:''}</svg>`}<em>${(()=>{ /* owner's screenshot, 18 Nov: the room sat in its own column and squeezed the list to three words a line. It goes under the box number now, and the list gets the full width. */ const w=b.unpacked?'Unpacked':b.nowAt?esc(b.nowAt):b.opened?'Opened':(b.flags||[]).includes('Goes with me')?'With you':S.roomOnly&&cur==='myBoxes'?(isStore()?esc(spotOf(b)):''):isStore()?esc(keptSay(b)):esc(b.room); return `<b style="color:var(--ink)">${b.code}</b>${w?`<span class="bwhere">${w}</span>`:''}${boxKind(b)?`<br><span class="bkind" style="margin-left:0">${esc(boxKind(b))}</span>`:''}`; })()}<br>${esc(bwords(b))}${pt?`<br><span class="bput">${esc(pt)}</span>`:b.unpacked&&q?'<br><span class="bput">Unpacked. Where it went isn\'t written down.</span>':''}</em></li>`; }
 function findRes(){ const q=(S.find||'').trim().toLowerCase(), qm=(x,q)=>qWords(q).length?qHas(x,q):String(x).toLowerCase().includes(q), bx=S.boxes.filter(b=>!q||qm((isPriv(b)?'':b.words)+' '+b.room+' '+b.code+' '+(b.flags||[]).join(' ')+(isStore()?' '+keptOf(b)+' '+spotOf(b):''),q)).slice().reverse(), fu=q?S.big.filter(b=>qm(b.what+' '+(b.room||'')+' '+(b.model||''),q)):[];
-  return (bx.length?`<ul class="list">${bx.map(boxRow).join('')}</ul>`:'')+(fu.length?`<p class="grp">Furniture</p><ul class="list">${fu.map(b=>`<li>${esc(b.what)}<span>${esc(b.room||'')}</span></li>`).join('')}</ul>`:'')+(!bx.length&&!fu.length?`<p>Nothing matches that yet.</p>`:'')+(bx.length&&!q?'<p class="swipe">Tap a box to see its photo.</p>':''); }
+  return (bx.length?`<ul class="list">${bx.map(boxRow).join('')}</ul>`:'')+(fu.length?`<p class="grp">Furniture</p><ul class="list">${fu.map(b=>`<li>${esc(b.what)}<span>${esc(b.room||'')}</span></li>`).join('')}</ul>`:'')+(!bx.length&&!fu.length?qMiss(q,v=>S.boxes.filter(b=>qm((isPriv(b)?'':b.words)+' '+b.room+' '+b.code,v)),'Try a word you wrote.'):'')+(bx.length&&!q?'<p class="swipe">Tap a box to see its photo.</p>':''); }
 function sheetBody(n){
   if(n==='Boxes'){
     if(S.bsel>=0){ const list=S.boxes.slice().reverse();
@@ -3694,6 +3711,7 @@ function wireSheet(s,n){
   const re=()=>{ s.querySelector('.in').innerHTML=sheetBody(n); wireSheet(s,n); };
   const rows=()=>s.querySelectorAll('[data-box]').forEach(li=>li.onclick=()=>{ S.bsel=+li.dataset.box; re(); const c=s.querySelector('#card-'+S.bsel); if(c) c.parentNode.scrollLeft=c.offsetLeft-c.parentNode.offsetLeft-20; });
   const f=s.querySelector('#find'); if(f) f.oninput=()=>{ S.find=f.value; s.querySelector('.res').innerHTML=findRes(); rows(); };
+  { const r=s.querySelector('.res'); if(r&&f) r.addEventListener('click',e=>{ const b=e.target.closest('[data-near]'); if(b){ f.value=b.dataset.near; f.oninput(); f.focus(); } }); }
   rows();
   const add=s.querySelector('[data-addbox]'); if(add) add.onclick=()=>{ if(roStop()) return; closeSheet(true); show('start'); };
   const ab=s.querySelector('[data-blist]'); if(ab) ab.onclick=()=>{ S.bsel=-1; re(); };
