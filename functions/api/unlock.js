@@ -20,6 +20,12 @@ function newCode() {
   const c = body + codeSum(body);
   return c.slice(0, 5) + "-" + c.slice(5, 10) + "-" + c.slice(10);
 }
+async function sha(s) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join(""); }
+// Every code this route gives out goes into the registry /api/code checks (owner, 30 Nov 2026: codes can't be duplicated).
+async function register(db, code, cs, mode) {
+  const p = "codes/" + (await sha(code.toUpperCase().replace(/[^0-9A-Z]/g, ""))).slice(0, 32), now = Date.now();
+  await db.prepare("INSERT OR IGNORE INTO docs (path, coll, data, updated) VALUES (?, 'codes', ?, ?)").bind(p, JSON.stringify({ kind: "member", at: now, session: cs, mode: mode || "", devices: [] }), now).run();
+}
 const reply = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 
 export async function onRequestGet({ request, env }) {
@@ -31,7 +37,7 @@ export async function onRequestGet({ request, env }) {
   if (!key) return reply({ ok: false, why: "Thank you. Your code comes by email within the hour; put it in on the membership screen." }, 503);
   const path = "paid/" + cs.replace(/[^A-Za-z0-9_]/g, "").slice(0, 80);
   const had = await db.prepare("SELECT data FROM docs WHERE path = ?").bind(path).first("data");
-  if (had) return reply({ ok: true, code: JSON.parse(had).code });
+  if (had) { const hc = JSON.parse(had); await register(db, hc.code, cs, hc.mode); return reply({ ok: true, code: hc.code }); }
   const r = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(cs), { headers: { authorization: "Bearer " + key } });
   if (!r.ok) return reply({ ok: false, why: r.status === 404 ? "We couldn't find that payment." : "Stripe didn't answer. Open this page again in a minute." }, r.status === 404 ? 404 : 502);
   const j = await r.json();
@@ -40,5 +46,7 @@ export async function onRequestGet({ request, env }) {
   const code = newCode(), now = Date.now();
   await db.prepare("INSERT OR IGNORE INTO docs (path, coll, data, updated) VALUES (?, 'paid', ?, ?)").bind(path, JSON.stringify({ code, at: now, mode: j.mode || "" }), now).run();
   const kept = await db.prepare("SELECT data FROM docs WHERE path = ?").bind(path).first("data");
-  return reply({ ok: true, code: kept ? JSON.parse(kept).code : code });
+  const given = kept ? JSON.parse(kept).code : code;
+  await register(db, given, cs, j.mode);
+  return reply({ ok: true, code: given });
 }
