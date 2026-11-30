@@ -163,10 +163,15 @@
     });
     return ch ? out.join(" ") : "";
   }
+  /* Codex review, #414: a suggestion made of words from two boxes found nothing; offer it only if one box holds it all */
+  function crewNearOne(q, hays) {
+    var nw = crewNear(q, hays.join(" "));
+    return nw && hays.some(function (h) { return crewHas(h, nw); }) ? nw : "";
+  }
   function crewMiss(q) {
     var ws = crewWords(q), said = ws.length ? ws.join(" ") : q, np = S.boxes.filter(function (b) { return b.private && !b.unpacked; }).length;
-    var all = S.boxes.filter(function (b) { return !b.private; }).map(function (b) { return words(b) + " " + (b.putAway || ""); }).join(" ").toLowerCase();
-    var nw = crewNear(q, all);
+    var hays = S.boxes.filter(function (b) { return !b.private; }).map(function (b) { return (words(b) + " " + (b.putAway || "")).toLowerCase(); });
+    var nw = crewNearOne(q, hays);
     return '<p class="cnote" style="margin-top:14px">No box says \u201c' + esc(said) + '\u201d.'
       + (np ? " " + (np === 1 ? "One private box may hold it: search doesn't read inside it." : np + " private boxes may hold it: search doesn't read inside them.") : "")
       + '</p>' + (nw ? '<button type="button" class="chip" id="near" data-near="' + esc(nw) + '" style="margin-top:8px">Did you mean \u201c' + esc(nw) + '\u201d?</button>' : "");
