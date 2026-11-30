@@ -1066,7 +1066,7 @@ const OWED_KINDS = [
 ];
 const COVER_PER_LB = 0.6;
 const SAVE_KINDS = [
-  ["boxes", "Got boxes free instead of buying them", "back", "You got boxes free instead of buying them."],
+  ["boxes", "Got boxes without buying them", "back", "You got boxes without buying them."],
   ["lowball", "Walked away from a lowball quote", "not", "You walked away from a quote that would have cost more by moving day."],
   ["fee", "Caught a fee on a quote", "not", "You caught a fee before you signed, and had it corrected or waived."],
   ["deposit", "Got a deposit back", "back", "Money that came back to you."],
@@ -2011,7 +2011,7 @@ const P={
   mnHome:()=>{ const st=mnSt(), m=MK.moneyKept(st), est=buSum('est'), act=buSum('actual'), ow=owList().filter(x=>!x.got), owT=ow.reduce((a,x)=>a+MK.amt(x.amount),0), lines=m.back.length+m.notSpent.length+m.kept.length+m.warn.length;
     const rows=[[RIC.wallet,`The budget<span class="fsum">${est||act?`${MK.money(act)} spent of ${MK.money(est)} estimated${est&&act>est?`, ${MK.money(act-est)} over`:''}`:'What each part should cost, and what it did'}</span>`,'data-go="buHome"'],
       [RIC.coin,`Money owed to you<span class="fsum">${ow.length?`${MK.money(owT)} still owed`:'Deposits and refunds, with the date each is due back'}</span>`,'data-mngo="owed"'],
-      [RIC.plus,'Add a saving<span class="fsum">Free boxes, a fee waived, a quote you walked away from</span>','data-go="mkWhat"']];
+      [RIC.plus,'Add a saving<span class="fsum">Boxes you got without buying, a fee waived, a quote you walked away from</span>','data-go="mkWhat"']];
     if(lines) rows.push([RIC.check,`What it kept, line by line<span class="fsum">${m.warn.length?`${MK.plural(m.warn.length,'thing')} to look at`:MK.plural(lines,'line')}</span>`,'data-go="mkList"']);
     const tot=[['Back in your pocket',m.backTotal],['Not spent',m.notSpentTotal],['Protected',m.protectedTotal]];
     return ({say:'Money.', h:m.counted>0?`${MK.money(m.counted)} kept so far.`:'Where the money goes.', sub:m.counted>0||m.protectedTotal>0?'Only amounts you entered are counted. Nothing is a guess.':'This fills in as you go: furniture you sell, quotes you compare, your deposit coming back.', scene:'money',
@@ -3331,7 +3331,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v474, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v475, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
