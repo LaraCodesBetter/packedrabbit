@@ -139,6 +139,39 @@
     return ws.every(function (w) { return crewForms(w).some(function (f) { return t.indexOf(f) >= 0; }); });
   }
 
+  /* tester, 30 Nov 2026 #5: "stapler" (in a private box) said "No box matches that", and a one-letter typo ("ketle")
+     found nothing. The same words as the app: what was searched, the private box line, and the nearest written word. */
+  function crewWords(q) { return String(q).toLowerCase().replace(/[\u2019']/g, "").replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter(function (w) { return w && !QSTOP[w]; }); }
+  function crewEdits(a, b, max) {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; for (j = 1; j <= b.length; j++) d[i][j] = i ? 0 : j; }
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+    return d[a.length][b.length];
+  }
+  function crewNear(q, all) {
+    var ws = crewWords(q), seen = {}, vocab = [], ch = false;
+    all.replace(/[\u2019']/g, "").split(/[^a-z0-9]+/).forEach(function (v) { if (v.length >= 3 && !seen[v]) { seen[v] = 1; vocab.push(v); } });
+    var out = ws.map(function (w) {
+      if (w.length < 4 || crewHas(all, w)) return w;
+      var max = w.length >= 7 ? 2 : 1, best = "", bd = max + 1;
+      vocab.forEach(function (v) { var d = crewEdits(w, v, max); if (d < bd) { bd = d; best = v; } });
+      if (!best) return w; ch = true; return best;
+    });
+    return ch ? out.join(" ") : "";
+  }
+  function crewMiss(q) {
+    var ws = crewWords(q), said = ws.length ? ws.join(" ") : q, np = S.boxes.filter(function (b) { return b.private && !b.unpacked; }).length;
+    var all = S.boxes.filter(function (b) { return !b.private; }).map(function (b) { return words(b) + " " + (b.putAway || ""); }).join(" ").toLowerCase();
+    var nw = crewNear(q, all);
+    return '<p class="cnote" style="margin-top:14px">No box says \u201c' + esc(said) + '\u201d.'
+      + (np ? " " + (np === 1 ? "One private box may hold it: search doesn't read inside it." : np + " private boxes may hold it: search doesn't read inside them.") : "")
+      + '</p>' + (nw ? '<button type="button" class="chip" id="near" data-near="' + esc(nw) + '" style="margin-top:8px">Did you mean \u201c' + esc(nw) + '\u201d?</button>' : "");
+  }
+
   function draw() {
     $("start").hidden = !!S; $("work").hidden = !S; if (!S) return;
     $("whose").textContent = (S.from && S.from !== "a phone" ? "From " + S.from + ". " : "") + S.boxes.length + (S.boxes.length === 1 ? " box" : " boxes") + " in this move.";
@@ -163,7 +196,8 @@
           + '</div>';
       }).join("") + '</div>';
     }).join("");
-    $("list").innerHTML = html || '<p class="cnote" style="margin-top:14px">No box matches that.</p>';
+    $("list").innerHTML = html || crewMiss(q);
+    var nb = $("near"); if (nb) nb.onclick = function () { $("find").value = nb.dataset.near; draw(); $("find").focus(); };
     Array.prototype.forEach.call($("list").querySelectorAll("[data-id]"), function (el) {
       el.onclick = function () {
         var b = S.boxes.filter(function (x) { return x.id === el.dataset.id; })[0]; if (!b) return;
