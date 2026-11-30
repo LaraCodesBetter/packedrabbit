@@ -433,6 +433,7 @@
       if (!(big <= Math.max(W, L) && small <= Math.min(W, L))) why = "bigger than the room";
       for (var n = 0; !why && n < cands.length && !done; n++) {
         var c = cands[n], rc = { x: c.x, y: c.y, w: c.w, h: c.h };
+        if (rc.x < 0 || rc.y < 0 || rc.x + rc.w > W || rc.y + rc.h > L) continue;   /* the whole piece inside the room (Codex review, 30 Nov) */
         if (over(rc, dz)) continue;
         if (placed.some(function (q) { return over(rc, q.rect); })) continue;
         var g2 = g.slice(0); block(g2, rc, r);
