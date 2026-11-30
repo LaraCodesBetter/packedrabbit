@@ -26,10 +26,13 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;min-he
 </head>
 <body><div class="wrap">
 <h1>Make gift codes</h1>
-<p class="muted">For a business that has paid for a block of codes. The admin key stays in this tab only and is never saved.</p>
-<form id="f">
-  <label for="key">Admin key</label><input id="key" type="password" autocomplete="off" required>
-  <label for="biz">Business name, as it shows on their private page</label><input id="biz" required maxlength="80">
+<p class="muted">For a business that has paid for a block of codes. Sign in as you do in the hub (owner or admin). Every code made here is written into the code registry at once, so it opens the app on up to three of each person's phones or computers.</p>
+<form id="signin" hidden>
+  <label for="hubcode">Your hub sign-in code</label><input id="hubcode" type="password" autocomplete="off" required>
+  <button type="submit">Sign in</button>
+</form>
+<form id="f" hidden>
+  <label for="biz">Business name</label><input id="biz" required maxlength="80">
   <label for="n">How many codes</label><input id="n" type="number" min="1" max="5000" value="25" required>
   <p class="muted" style="margin-top:18px"><b>The gift card</b> each person sees when they open a code.</p>
   <label for="k">Who it's from</label><select id="k"><option value="agent">A person (an agent)</option><option value="company">A company</option></select>
@@ -44,34 +47,49 @@ button,.btn{display:inline-flex;align-items:center;justify-content:center;min-he
 <div id="out" aria-live="polite"></div>
 </div>
 <script>
-/* owner, 8 Nov: blocks of gift codes for businesses, tracked as opened or waiting. Same code and card rules
-   as the app (codeSum, giftCheck, makeGiftLink), so every link opens the gift in the app. */
+/* owner, 8 Nov: blocks of gift codes for businesses. Same code and card rules as the app (codeSum, giftCheck,
+   makeGiftLink), so every link opens the gift in the app.
+   owner, 30 Nov 2026: "I don't want the codes being duplicated at all." Codes are made only here, signed in through
+   the hub (owner or admin), and each is written into the registry /api/code checks:
+   codes/<first 32 hex of the SHA-256 of the code, letters and numbers only> = {kind:'gift', at, buyer, months, devices:[]}.
+   A code that can't be registered is never shown. */
 (function(){
-  var SERVER = "https://REPLACE_ME";
-  var CODE_SPACE = 36*36*36*36;
+  var CODE_SPACE = 36*36*36*36, B = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
   function codeSum(body){ var n=0; for(var i=0;i<body.length;i++) n=(n*131+body.charCodeAt(i)*7919)%CODE_SPACE; var A="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ", out="", v=n; for(var j=0;j<4;j++){ out=A[v%36]+out; v=Math.floor(v/36); } return out; }
   function giftCheck(json){ return codeSum("GIFT|"+json)+codeSum(json+"|GIFT"); }
   function b64e(str){ return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
   var FIELDS=["c","k","n","o","l","p","e","w","m","t"];
   function link(card){ var clean={}; FIELDS.forEach(function(f){ if(card[f]) clean[f]=String(card[f]).slice(0,f==="m"?280:120); }); var json=JSON.stringify(clean); return "https://packedrabbit.com/gift/#gift="+b64e(json)+"."+giftCheck(json); }
+  function newCode(){ var r=crypto.getRandomValues(new Uint8Array(8)), body="MP"; for(var i=0;i<r.length;i++) body+=B[r[i]%B.length]; var c=body+codeSum(body); return c.slice(0,5)+"-"+c.slice(5,10)+"-"+c.slice(10); }
+  function sha(s){ return crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)).then(function(d){ return Array.prototype.map.call(new Uint8Array(d),function(b){ return ("0"+b.toString(16)).slice(-2); }).join(""); }); }
   var $=function(id){ return document.getElementById(id); }, out=$("out");
+  function say(t){ out.innerHTML=""; var d=document.createElement("div"); d.className="box"; d.textContent=t; out.appendChild(d); }
+  function hub(route,body){ return fetch("/api/hub/"+route,body?{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{credentials:"same-origin",cache:"no-store"}).then(function(r){ return r.json().catch(function(){ return {error:"no_answer"}; }).then(function(j){ j.status=r.status; return j; }); }); }
+  function check(){ return hub("me").then(function(j){
+      if(j&&j.ok&&j.user){ var role=j.user.role; if(role==="owner"||role==="admin"){ $("signin").hidden=true; $("f").hidden=false; out.innerHTML=""; } else { $("signin").hidden=true; $("f").hidden=true; say("Only the owner or an admin can make gift codes."); } return; }
+      $("signin").hidden=false; $("f").hidden=true;
+    }).catch(function(){ say("Couldn't reach the hub. Try again in a minute."); }); }
+  $("signin").addEventListener("submit",function(e){ e.preventDefault();
+    hub("login",{code:$("hubcode").value}).then(function(j){ $("hubcode").value=""; if(j&&j.ok) return check(); say(j&&j.error==="too_many_tries"?"Too many tries. Wait a while and try again.":"That sign-in code isn't right."); })
+    .catch(function(){ say("Couldn't reach the hub. Try again in a minute."); }); });
   $("f").addEventListener("submit", function(e){ e.preventDefault();
-    if(/REPLACE_ME/.test(SERVER)){ out.innerHTML='<div class="box">The server isn\'t switched on yet. This page works once it is.</div>'; return; }
-    out.innerHTML='<div class="box">Making the codes.</div>';
-    fetch(SERVER+"/gift/batch",{method:"POST",headers:{"content-type":"application/json","x-admin-key":$("key").value},body:JSON.stringify({name:$("biz").value,n:+$("n").value})})
-    .then(function(r){ return r.json(); }).then(function(d){
-      if(!d||!d.ok){ out.innerHTML='<div class="box">'+((d&&d.why)||"That didn't work. Check the admin key.")+'</div>'; return; }
+    var n=Math.max(1,Math.min(5000,parseInt($("n").value,10)||0)), months=+$("gt").value, buyer=$("biz").value.trim().slice(0,80), at=Date.now();
+    var codes=[]; for(var i=0;i<n;i++) codes.push(newCode());
+    say("Making and registering "+n+" codes.");
+    Promise.all(codes.map(function(c){ return sha(c.toUpperCase().replace(/[^0-9A-Z]/g,"")).then(function(h){ return {path:"codes/"+h.slice(0,32),data:{kind:"gift",at:at,buyer:buyer,months:months,devices:[]}}; }); }))
+    .then(function(docs){ var chunks=[]; for(var i=0;i<docs.length;i+=200) chunks.push(docs.slice(i,i+200));
+      return chunks.reduce(function(p,ch){ return p.then(function(done){ return hub("bulk",{docs:ch}).then(function(j){ if(!j||!j.ok||j.count!==ch.length) throw new Error((j&&j.error)||"not_saved"); return done+j.count; }); }); },Promise.resolve(0)); })
+    .then(function(saved){
       var card={t:$("gt").value,k:$("k").value,n:$("gn").value,o:$("go").value,p:$("gp").value,e:$("ge").value,w:$("gw").value,m:$("gm").value};
-      var rows=d.codes.map(function(c){ var x=Object.assign({},card,{c:c}); return [c,link(x)]; });
+      var rows=codes.map(function(c){ var x=Object.assign({},card,{c:c}); return [c,link(x)]; });
       var csv="code,gift link\n"+rows.map(function(r){ return r[0]+","+r[1]; }).join("\n");
-      var page="https://packedrabbit.com/partners/codes/#k="+d.key;
       var url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
-      out.innerHTML='<div class="box"><p><b>'+d.codes.length+' codes made.</b></p>'+
-        '<p>Send the business this private link. It shows which codes were opened:</p><p><code>'+page+'</code></p>'+
+      out.innerHTML='<div class="box"><p><b>'+saved+' codes made and registered.</b></p>'+
         '<a class="btn" href="'+url+'" download="gift-codes.csv">Download the codes and links</a>'+
-        '<p class="muted" style="margin-top:14px">Each line has the code and its gift link. Send them to the business together with the private link. They aren\'t kept anywhere after you leave this page.</p></div>';
-    }).catch(function(){ out.innerHTML='<div class="box">Couldn\'t reach the server. Try again in a minute.</div>'; });
+        '<p class="muted" style="margin-top:14px">Each line has the code and its gift link. Each code opens the app on up to three of that person\'s phones or computers. The codes aren\'t shown again after you leave this page; the registry keeps only their fingerprints.</p></div>';
+    }).catch(function(err){ say(String(err&&err.message)==="signed_out"?"Your hub sign-in ended. Sign in again; no codes were given out.":"The codes couldn't all be registered, so none are shown. Try again; nothing was given out."); check(); });
   });
+  check();
 })();
 </script>
 </body>

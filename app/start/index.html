@@ -778,6 +778,18 @@ body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16
   document.getElementById('mgo').addEventListener('click',async()=>{ const c=document.getElementById('mcode').value.toUpperCase().replace(/[^A-Z0-9]/g,''), err=document.getElementById('merr');
     if(!codeOk(c)){ err.textContent=c?"That code doesn't look right. Check the receipt email.":"Type the code from your receipt email."; return; }
     if(!window.__APP){ err.textContent='In the app, this unlocks everything.'; return; }
+    /* owner, 30 Nov 2026: "I don't want the codes being duplicated at all." The check letters only catch typos; the code
+       opens the app once packedrabbit.com/api/code says we issued it. Sent: the code and this phone's random number
+       (pr-device, made once). One code opens on up to three phones or computers. The founding code opens as before. */
+    if(c.length===14){ const gb=document.getElementById('mgo'); gb.disabled=true; err.textContent='Checking the code.';
+      let why=''; try{ const d=await db();
+        const kv=(k,v)=>new Promise((res,rej)=>{ const t=d.transaction('kv',v===undefined?'readonly':'readwrite').objectStore('kv'); const q=v===undefined?t.get(k):t.put(v,k); q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error); });
+        let dev=await kv('pr-device'); if(!/^[A-Za-z0-9-]{16,80}$/.test(dev||'')){ dev=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''); await kv('pr-device',dev); }
+        let r=null; try{ r=await fetch('/api/code',{method:'POST',cache:'no-store',headers:{'content-type':'application/json'},body:JSON.stringify({code:c,device:dev})}); }catch(e){ why="Opening your membership with a code needs the internet once. Try again when you're online."; }
+        if(r){ let j=null; try{ j=await r.json(); }catch(e){} if(!j||typeof j.ok!=='boolean') why="We can't check codes right now. Try again in a minute."; else if(!j.ok) why=j.why||"We don't have that code. Write to hello@packedrabbit.com and we'll sort it out.";
+          else { const had=String(await kv('pr-code-claimed')||'').split(',').filter(Boolean); if(!had.includes(c)) await kv('pr-code-claimed',[...had,c].slice(-6).join(',')); } }
+      }catch(e){ why=why||'Your phone would not save that. Try again.'; }
+      gb.disabled=false; if(why){ err.textContent=why; return; } err.textContent=''; }
     try{ const d=await db(); await new Promise((res,rej)=>{ const q=d.transaction('kv','readwrite').objectStore('kv').put(c,'pr-member-code'); q.onsuccess=res; q.onerror=rej; }); }catch(e){ err.textContent='Your phone would not save that. Try again.'; return; }
     msheet.hidden=true;
     if(framed){ window.top.location.href=new URL((window.__HOME||'../')+'start/?begin',location.href).href; return; }
