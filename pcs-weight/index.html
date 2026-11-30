@@ -107,6 +107,16 @@
   .acts { display: grid; gap: 10px; margin: 20px 0 6px; }
   .acts .btn { width: 100%; }
   .how { margin-top: 34px; } .how h2 { font-size: 1.5rem; }
+  /* nightly tester, 29 Nov #13: the page was 7 to 9.5 phone screens tall. The long explanations open on a tap. */
+  details.how { margin-top: 30px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  details.how + details.how { margin-top: 0; border-top: 0; }
+  details.how > summary { list-style: none; min-height: 56px; padding: 12px 2px; display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+  details.how > summary::-webkit-details-marker { display: none; }
+  details.how > summary h2 { margin: 0; font-size: 1.3rem; }
+  details.how > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2.5px solid var(--ink2); border-bottom: 2.5px solid var(--ink2); transform: rotate(45deg); margin: -4px 6px 0 0; }
+  details.how[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+  details.how > summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+  details.how[open] { padding-bottom: 14px; }
   .aside { font-size: .95rem; color: var(--ink2); }
   .src { font-size: .9rem; color: var(--ink2); border-top: 1px solid var(--line); padding-top: 12px; margin-top: 22px; }
   .src a { color: var(--ink2); overflow-wrap: anywhere; }
@@ -125,7 +135,7 @@
 <meta name="twitter:image:alt" content="What&#x27;s my PCS weight allowance? A line drawing from The Packed Rabbit.">
 <style id="faqcss">.faq-ask{max-width:760px;margin:40px auto 0;padding:0 16px}.faq-ask h2{margin:0 0 8px}.faq-ask h3{font-size:1.12rem;margin:22px 0 6px}.faq-ask p{margin:0;line-height:1.6;color:var(--ink2,inherit)}html.embed .faq-ask{display:none!important}</style>
 <style id="skipcss">.skip{position:absolute;left:-9999px;top:8px;z-index:9999;background:#14281B;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}</style>
-<script type="application/ld+json" id="pr-page">{"@context":"https://schema.org","@type":"WebPage","@id":"https://packedrabbit.com/pcs-weight/#webpage","url":"https://packedrabbit.com/pcs-weight/","name":"What's my PCS weight allowance? Military weight allowance by rank, free","description":"Pick your pay grade and whether you have dependents to see your household goods weight allowance for a PCS move, the pro-gear on top of it, and how far your own estimate is under or over. Free, no signup.","inLanguage":"en-US","dateModified":"2026-11-29T21:17:36Z","keywords":"what's my pcs weight allowance, box inventory app, moving box inventory, find my box, find my stuff, which box is it in, what's in my boxes, where did i put it, home inventory, storage bin inventory, storage unit inventory, moving and storage app, moving management, storage management, storage unit management, garage organization, attic storage, basement storage, holiday decoration storage, how to store christmas decorations, how to keep track of moving boxes, how to label moving boxes, how to organize a storage unit, what size storage unit do i need, home inventory for insurance, inventory for a pcs move, packing and unpacking, moving checklist, find things without opening every box, no account, we don't sell your data","isPartOf":{"@type":"WebSite","@id":"https://packedrabbit.com/#site","name":"The Packed Rabbit","url":"https://packedrabbit.com/"},"publisher":{"@id":"https://packedrabbit.com/#org"},"about":{"@id":"https://packedrabbit.com/#app"}}</script>
+<script type="application/ld+json" id="pr-page">{"@context":"https://schema.org","@type":"WebPage","@id":"https://packedrabbit.com/pcs-weight/#webpage","url":"https://packedrabbit.com/pcs-weight/","name":"What's my PCS weight allowance? Military weight allowance by rank, free","description":"Pick your pay grade and whether you have dependents to see your household goods weight allowance for a PCS move, the pro-gear on top of it, and how far your own estimate is under or over. Free, no signup.","inLanguage":"en-US","dateModified":"2026-11-30T03:42:50Z","keywords":"what's my pcs weight allowance, box inventory app, moving box inventory, find my box, find my stuff, which box is it in, what's in my boxes, where did i put it, home inventory, storage bin inventory, storage unit inventory, moving and storage app, moving management, storage management, storage unit management, garage organization, attic storage, basement storage, holiday decoration storage, how to store christmas decorations, how to keep track of moving boxes, how to label moving boxes, how to organize a storage unit, what size storage unit do i need, home inventory for insurance, inventory for a pcs move, packing and unpacking, moving checklist, find things without opening every box, no account, we don't sell your data","isPartOf":{"@type":"WebSite","@id":"https://packedrabbit.com/#site","name":"The Packed Rabbit","url":"https://packedrabbit.com/"},"publisher":{"@id":"https://packedrabbit.com/#org"},"about":{"@id":"https://packedrabbit.com/#app"}}</script>
 <script type="application/ld+json" id="pr-org">{"@context":"https://schema.org","@type":"Organization","@id":"https://packedrabbit.com/#org","name":"The Packed Rabbit","url":"https://packedrabbit.com/","logo":"https://packedrabbit.com/app/icon-512.png","email":"hello@packedrabbit.com","sameAs":["https://www.facebook.com/1403706312824938","https://www.instagram.com/thepackedrabbit/","https://www.tiktok.com/@thepackedrabbit","https://www.youtube.com/@thepackedrabbit"]}</script>
 </head>
 <body>
@@ -213,24 +223,24 @@
   </div>
   <p class="aside">The app numbers every box with a photo of what's inside, keeps the pro-gear boxes apart, and has a military move page for weight tickets and claim deadlines.</p>
 
-  <section class="how">
-    <h2>Every grade</h2>
+  <details class="how">
+    <summary><h2>Every grade</h2></summary>
     <p class="aside">Household goods, in pounds, for a PCS move. Your row is marked.</p>
     <table class="tbl" id="tbl">
       <thead><tr><th scope="col">Grade</th><th scope="col">With dependents</th><th scope="col">Without</th></tr></thead>
       <tbody></tbody>
     </table>
-  </section>
+  </details>
 
-  <section class="how">
-    <h2>How this works</h2>
+  <details class="how">
+    <summary><h2>How this works</h2></summary>
     <p><strong>The allowance.</strong> The pounds for each grade are the weight allowance table printed in "It's Your Move," the Defense Transportation Regulation's guide for people moving on PCS orders (July 2023). It's the most your household goods can weigh, across every shipment and any storage, before the extra is charged to you. The Joint Travel Regulations set the rule and your orders and shipping office decide your case: an overseas move to government housing, or a short tour, can come with a lower limit.</p>
     <p><strong>Dependents.</strong> "With dependents" means at least one family member who can travel at government expense on your orders.</p>
     <p><strong>Pro-gear.</strong> Professional books, papers and equipment you need for your duties don't count against the allowance when they're declared when you book and weighed: up to 2,000 pounds for you and up to 500 for a spouse. Pack them apart and mark them. Furniture, sports gear, awards and memorabilia, and personal computers aren't pro-gear.</p>
     <p><strong>Your estimate.</strong> Counting rooms uses the guide's own rough rule of about 1,500 pounds a room, not counting bathrooms. A full garage, shed, attic or storage unit is counted the same, as our own assumption. Big appliances, a piano or a gym's worth of weights add more. If you have a number from a room-by-room count or a past move, type it instead.</p>
     <p><strong>If you're over.</strong> You pay all the charges for the excess weight. The guide says they can run from several hundred to several thousand dollars, and the bill can come many months after the move. Sell, give away or leave things before the packers come, and ask your shipping office about a reweigh if the weight looks wrong.</p>
     <p class="aside">This page isn't affiliated with or endorsed by the Department of Defense or any service. Moving on your own? See <a href="../truck/">what size truck you'd need</a> and <a href="../moving-tax/">whether your moving costs are deductible</a>.</p>
-  </section>
+  </details>
 
   <p class="src">Sources: the weight allowance table, excess weight charges and the 1,500 pounds a room estimate from Defense Transportation Regulation Part IV, Attachment K1, <a href="https://www.iandl.marines.mil/Portals/85/Docs/LPD/dtr_part_iv_app_k_1_072623.pdf">It's Your Move</a> (July 26, 2023), as posted by the U.S. Marine Corps Installations and Logistics; pro-gear limits, and that pro-gear isn't counted in the allowance, from the Department of the Air Force <a href="https://www.af.mil/ppa">Personal Property Activity</a>. The table rows for E-7 to E-9 differ on some older posted copies; the 2023 guide is used here. Counting a garage or storage unit as a room is our own estimate. Checked November 2026; check your orders and the current Joint Travel Regulations.</p>
   <p class="maker" style="margin-top:28px;padding:14px 16px;border-left:4px solid var(--tape);background:var(--panel);border-radius:12px;font-size:.98rem">Nothing you type here is sent anywhere. It stays on this page.</p>
