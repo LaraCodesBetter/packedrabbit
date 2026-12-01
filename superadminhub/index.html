@@ -345,7 +345,7 @@ const fillTpl=(t,d)=>t.replace("{greeting}",d.greet||"there").replace(/\{opening
 const ART={"cid:att0":"https://packedrabbit.com/email/hero.jpg","cid:att1":"https://packedrabbit.com/email/rabbit.png"};
 // the campaign's designed letter, with this draft's words in place of the letter paragraphs
 const designFor=d=>{ const c=S.campaigns.find(x=>x.id===d.campaign); const h=c&&c.html; if(!h) return "";
-  const a=h.indexOf('<p style="margin:0 0 14px">Dear'), z=h.indexOf('<p style="margin:0 0 2px">Warmly,'); if(a<0||z<a) return "";
+  const a=h.indexOf('<p style="margin:0 0 14px">Dear'), w=h.indexOf('<p style="margin:0 0 2px">Warmly,'), z=w>=0?w:h.indexOf("<!--/letter-->"); if(a<0||z<a) return "";
   const paras=String(d.text||"").split(/\n\s*\n/).map(p=>p.trim()).filter(p=>p&&!/^Warmly,?$/.test(p)&&!/^Open the sneak peek:/.test(p));
   let out=h.slice(0,a)+paras.map(p=>`<p style="margin:0 0 14px">${esc(p).replace(/\n/g,"<br>")}</p>`).join("\n")+"\n"+h.slice(z);
   Object.entries(ART).forEach(([k,v])=>{out=out.split(k).join(v);}); return out.split("{email}").join(encodeURIComponent(String(d.to||"").toLowerCase())); };
