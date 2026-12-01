@@ -263,7 +263,7 @@ const DRIP_ART = { "cid:att0": "https://packedrabbit.com/email/hero.jpg", "cid:a
 function designHtml(camp, d) {
   // the same as the hub's designFor(): the campaign's designed letter with this draft's paragraphs in place
   const h = camp && camp.html; if (!h) return "";
-  const a = h.indexOf('<p style="margin:0 0 14px">Dear'), z = h.indexOf('<p style="margin:0 0 2px">Warmly,'); if (a < 0 || z < a) return "";
+  const a = h.indexOf('<p style="margin:0 0 14px">Dear'), w = h.indexOf('<p style="margin:0 0 2px">Warmly,'), z = w >= 0 ? w : h.indexOf("<!--/letter-->"); if (a < 0 || z < a) return ""; /* 120126000136: a letter with no Warmly line ends at <!--/letter--> */
   const paras = String(d.text || "").split(/\n\s*\n/).map(p => p.trim()).filter(p => p && !/^Warmly,?$/.test(p) && !/^Open the sneak peek:/.test(p));
   let out = h.slice(0, a) + paras.map(p => `<p style="margin:0 0 14px">${escH(p).replace(/\n/g, "<br>")}</p>`).join("\n") + "\n" + h.slice(z);
   Object.entries(DRIP_ART).forEach(([k, v]) => { out = out.split(k).join(v); });
