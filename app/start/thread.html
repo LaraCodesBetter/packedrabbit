@@ -49,6 +49,7 @@ h2{font-size:31px;line-height:1.15;margin:0;text-wrap:balance}
 .kit{list-style:none;margin:10px auto 0;padding:0;width:100%;max-width:320px;text-align:left;border:2px solid var(--soft);border-radius:16px;overflow:hidden}
 .kit li+li{border-top:1px solid var(--soft)}
 .kit a{display:flex;align-items:center;min-height:48px;padding:8px 16px;color:var(--text);font-weight:600;text-decoration:none}
+.kit a:has(.kitsub){flex-direction:column;align-items:flex-start;justify-content:center;padding:10px 16px}.kitsub{display:block;font-weight:400;font-size:15px;line-height:1.35;color:var(--muted);margin-top:3px}
 .kit a::after{content:"";margin-left:auto;width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);opacity:.5}
 .sugg{width:100%;max-width:300px;margin:6px auto 0;background:var(--screen);border:2px solid var(--soft);border-radius:14px;overflow:hidden;text-align:left}
 .sugg[hidden]{display:none}
@@ -508,7 +509,9 @@ const SIDES=["Front","Side","Top","Bottom"], CONDS=["Like new","Good","Worn","Da
 const listAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
 const BIZGROUPS=[["Work space",["Private office","Open office","Conference room","Reception","Break room","Server or IT room"]],["Storage",["Supply closet","Records room","Storage room","Warehouse","Workshop","Shipping area"]]];
 /* owner, 23 Nov 2026: "managing my stuff": art projects, hand-me-downs, winter clothes, summer shoes, important paperwork */
-const MWHAT=[["Moving a home","A home"],["Moving a business","A business"],["Moving both","Both"],["Managing my stuff","Storage"]];
+/* owner, 2 Dec 2026, the panel's entrance: storage gets a button with its name on it, and "More than one" covers a home and a
+   business, or a move and storage. The stored values stay as they were (A home, A business, Both, Storage). */
+const MWHAT=[["Moving a home","A home"],["Moving a business","A business"],["Storing my things","Storage"],["More than one","Both"]];
 const isStore=()=>S.mwhat==="Storage";
 const isBiz=()=>S.mwhat==="A business", groups=()=>S.mwhat==="A business"?BIZGROUPS:S.mwhat==="Both"?BIZGROUPS.concat(ROOMGROUPS):ROOMGROUPS;
 const roomOpts=(ph)=>`<option value="" selected disabled>${ph}</option>`+groups().map(([g,rs])=>`<optgroup label="${g}">${rs.map(r=>`<option>${r}</option>`).join('')}</optgroup>`).join('');
@@ -1432,7 +1435,7 @@ const AP_WHEN=["Morning","Afternoon","Evening","All day"];
 const MICSVG='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg>';
 const AP_PREP={"The movers":"Reserve parking, clear a path","Internet install":"Know where the router goes","Utilities on or off":"Write down the meter reading","Elevator or loading dock":"Get the reservation in writing","Donation pickup":"Put everything by the door","Cleaning":"Leave the keys and the code"};
 const apPrepHint=w=>AP_PREP[w]||"Like: bring the paperwork";
-const KIT=[["fit/","Will it fit through the door?"],["quote-check/","Is this quote a scam?"],["mover-check/","Can I trust this mover?"],["truck/","What size truck?"],["deposit/","When is my deposit due back?"],["tip/","How much to tip"]];
+const KIT=[["fit/","Will it fit through the door?"],["quote-check/","Does the paperwork match the promises?","Snap the estimate. See fees, deposit, binding or not, and the USDOT number."],["mover-check/","Can I trust this mover?"],["truck/","What size truck?"],["deposit/","When is my deposit due back?"],["tip/","How much to tip"]];
 const HOWS=["Movers pack and move it","Movers move it, I pack","A rental truck","Friends and our cars","A moving container","Not sure yet"];
 const MOVERS=()=>S.place==='signed'&&/^Movers/.test(S.how||''), INTER=()=>S.far==='Another state';
 /* tester, 8 Nov: "December" and "1." split across two lines. The month and day stay together. */
@@ -1585,7 +1588,7 @@ const P={
   /* owner, 21 Nov 2026: "We wanna ask are you moving or are you managing your storage?" Packing isn't only for moving:
      the Christmas tree in the unit, the office that became a nursery. The answers keep their old values underneath. */
   /* owner, 24 Nov 2026: "I also want to skip straight to payment. Some people might not want to try it. They might already know." */
-  mwhat:()=>({h:"Are you moving, or managing your stuff?", sub:"Art projects, hand-me-downs, winter clothes, summer shoes, important papers: the boxes you keep, wherever you keep them.", body:pickList(MWHAT.map(x=>x[0]),(MWHAT.find(x=>x[1]===S.mwhat)||[])[0])+(S.paid?'':'<button class="link stay" id="buyNow">Already know you want it? Make it yours now</button>')}),
+  mwhat:()=>({h:"What are you packing for?", sub:"Pick one. You can change it later.", body:pickList(MWHAT.map(x=>x[0]),(MWHAT.find(x=>x[1]===S.mwhat)||[])[0])}),
   /* panel, 13 Nov (all five), owner's yes: after the third box, find something you packed before the price shows.
      The price sits under the box you just found, the button says what it costs, and "Not now" is always there. */
   tryit:()=>{ const q=(S.tq||'').trim(), hit=q?tryHits(q)[0]:null, last=S.boxes[S.boxes.length-1]||{};
@@ -1885,7 +1888,7 @@ const P={
     body:`<ul class="list">${L.map(x=>`<li>${esc(x.what)}<span>${k==='sell'?(x.price?'$'+x.price:'Price later'):k==='unsure'?({Trash:'Throw out'}[x.fate]||x.fate):(S.dhow==='Picked up from my door'?'Pickup':'Drop off')}</span></li>`).join('')}</ul>${k==='donate'?`<a class="findl" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(S.dhow==='Picked up from my door'?'free furniture donation pickup near me':'donation drop off near me')}">${S.dhow==='Picked up from my door'?'Find a free pickup near you':'Find a drop-off near you'}</a>`:''}<button class="cta" id="llNext">Next</button>`}); },
   toolkit:()=>({say:"One more thing.", h:"The rabbit's pocketknife.", sub:"Free tools for every hard part of a move. No sign-up, no questions asked.", scene:'blank',
     body:`<svg class="knife" viewBox="-14 0 240 150" role="img" aria-label="A pocketknife opening into moving tools"><g class="blades">${[['-62','tape'],['-38','truck'],['-14','glass'],['10','list'],['34','key']].map(([a,k],i)=>`<g class="bl" style="--a:${a}deg;--d:${i*90}ms"><path d="M0 0 L0 -86 Q8 -92 14 -84 L14 0 Z" class="blade"/></g>`).join('')}</g><rect x="40" y="96" width="160" height="40" rx="20" class="body"/><circle cx="66" cy="116" r="6" class="pin"/></svg>
-    <ul class="kit">${KIT.map(([u,q])=>`<li><a href="https://packedrabbit.com/${u}" target="_blank" rel="noopener">${q}</a></li>`).join('')}<li><a href="https://packedrabbit.com/moving-quietly/" target="_blank" rel="noopener noreferrer">Moving quietly, if you need to leave safely</a></li><li><a href="https://packedrabbit.com/tools/" target="_blank" rel="noopener"><b>Every free tool, in one box</b></a></li></ul>
+    <ul class="kit">${KIT.map(([u,q,d])=>`<li><a href="https://packedrabbit.com/${u}" target="_blank" rel="noopener">${q}${d?`<small class="kitsub">${d}</small>`:''}</a></li>`).join('')}<li><a href="https://packedrabbit.com/moving-quietly/" target="_blank" rel="noopener noreferrer">Moving quietly, if you need to leave safely</a></li><li><a href="https://packedrabbit.com/tools/" target="_blank" rel="noopener"><b>Every free tool, in one box</b></a></li></ul>
     <button class="cta" id="kitOpen">Open my move</button>`}),
   sortTab:()=>({say:"Sorted.", h:"Your Sorting tab is ready.", sub:"What you're selling, giving away and still deciding, each in its own list.", body:`<button class="cta" id="openMove">${isStore()?'Open my things':'Open my move'}</button><button class="link" data-go="start">${isStore()?'Add the next bin':'Pack the next box'}</button>`}),
   notruck:()=>({say:"Before moving day.", h:"Movers won't take gas or propane.", sub:"Run the gas out of anything with an engine, and keep propane tanks off the truck. The rabbit keeps a list of what doesn't go on the truck.", body:`<button class="cta" id="ntOk">Got it</button>`}),
@@ -3331,7 +3334,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v476, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v477, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
