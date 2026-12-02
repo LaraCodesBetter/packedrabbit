@@ -76,12 +76,21 @@
 <!-- owner, 1 Dec 2026: a free link partners can give their clients, after an independent panel's review (120126000137) -->
 <section class="band" id="link"><div class="narrow">
   <h2>Give your clients a link. It's free.</h2>
-  <p>Put it in an email, on your website or in a post. No sign-up, no tracking code, and nobody is paid for it, you or us. Copy whichever you need.</p>
-  <p><b>The link</b><br><code>https://packedrabbit.com/app/</code><br><span class="muted">To look around a filled-in move first: <code>https://packedrabbit.com/app/?sample</code></span></p>
-  <p><b>For an email</b><br>Moving soon? Photograph what goes in each box, then ask where anything is and The Packed Rabbit shows you the box. Try it with your first three boxes: packedrabbit.com/app/</p>
-  <p><b>For a button on your website</b><br><code>&lt;a href="https://packedrabbit.com/app/"&gt;Find any box after the move&lt;/a&gt;</code><br><span class="muted">With this line beside it:</span> The Packed Rabbit: photograph each box, then ask, and it shows you the box. Try it with your first three boxes.</p>
-  <p><b>For a post</b><br>Packing soon? Photograph what goes in each box, then ask where anything is and it shows you the box. Try it with your first three boxes: packedrabbit.com/app/ Save this.</p>
-  <p class="muted" style="margin-bottom:0">If you like, add: "We aren't paid for recommending it."</p>
+  <p>Put it in an email, on your website or in a post. No sign-up, no tracking code, and nobody is paid for it, you or us. Tap Copy on whichever you need.</p>
+  <style>
+    .plk{background:var(--screen,#fff);border:1.5px solid rgba(28,50,36,.14);border-radius:16px;padding:16px 18px;margin:14px 0}
+    .plk h3{font-size:17px;margin:0 0 8px}
+    .plk p{margin:0 0 12px;overflow-wrap:anywhere}
+    .plk .cp{min-height:44px;min-width:96px;border-radius:22px;border:2px solid #2E7D46;background:transparent;color:#1E5631;font:inherit;font-weight:700;padding:8px 18px;cursor:pointer}
+    .plk .cp.ok{background:#2E7D46;color:#fff}
+    .plk .demo{display:inline-block;margin:2px 0 12px;padding:12px 22px;border-radius:24px;background:#2E7D46;color:#fff;font-weight:700;text-decoration:none}
+  </style>
+  <div class="plk"><h3>The link</h3><p>packedrabbit.com/app/</p><button class="cp" type="button" data-copy="https://packedrabbit.com/app/">Copy</button></div>
+  <div class="plk"><h3>For an email</h3><p id="pl-mail">Moving soon? Photograph what goes in each box, then ask where anything is and The Packed Rabbit shows you the box. Try it with your first three boxes: packedrabbit.com/app/</p><button class="cp" type="button" data-copy-from="pl-mail">Copy</button></div>
+  <div class="plk"><h3>For a button on your website</h3><p class="muted" style="margin-bottom:8px">Your clients see this:</p><a class="demo" href="../app/">Find any box after the move</a><p>The Packed Rabbit: photograph each box, then ask, and it shows you the box. Try it with your first three boxes.</p><button class="cp" type="button" data-copy='&lt;a href="https://packedrabbit.com/app/"&gt;Find any box after the move&lt;/a&gt; The Packed Rabbit: photograph each box, then ask, and it shows you the box. Try it with your first three boxes.'>Copy for your website</button></div>
+  <div class="plk"><h3>For a post</h3><p id="pl-post">Packing soon? Photograph what goes in each box, then ask where anything is and it shows you the box. Try it with your first three boxes: packedrabbit.com/app/ Save this.</p><button class="cp" type="button" data-copy-from="pl-post">Copy</button></div>
+  <p class="muted">Want to look around first? <a href="../app/?sample">Open a filled-in sample move</a>. If you like, add to anything you send: "We aren't paid for recommending it."</p>
+  <script src="copy.js" defer></script>
 </div></section>
 
 <section class="band"><div class="narrow">
