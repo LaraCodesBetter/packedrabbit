@@ -1,4 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0D3B22"><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><title>The Packed Rabbit</title><script>window.__APP=1;window.__HOME="../";window.__BUY="https://buy.stripe.com/14AaEZaqk99kgzX9Faa3u01";window.__embed=/embed/.test(location.search);if(window.__embed)document.documentElement.classList.add("embed");</script><style>@font-face{font-family:"Atkinson Hyperlegible Next";src:url("../fonts/atkinson-next.woff") format("woff");font-weight:200 800;font-display:swap}</style></head><body>
+<meta name="description" content="Photograph each box, then type or say what you need and see which box it's in and where it's kept. Moving or storage. No account. Try it with your first three boxes.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
 /* Layout: one phone. Boxes first, then the things too big for a box, then the move. The bar along the bottom earns a tab each time something is learned. */
@@ -3334,7 +3335,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v478, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v479, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
