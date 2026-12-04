@@ -905,7 +905,11 @@ function calNav(root,k,re){ root.querySelectorAll('[data-cal]').forEach(b=>b.onc
 /* every date the person has given, for the Calendar tab */
 function allDates(){ const L=[]; const add=(d,l)=>{ if(d&&/^\d{4}-\d\d-\d\d$/.test(d)) L.push([d,l]); };
   add(S.newStart, S.hkind==='Buying'?'Closing on the new place':'New lease starts'); add(S.oldEnd, S.oldkind==='Yes, I rent it'?'Old lease ends':'Old place sale closes'); add(S.date,'Moving day'); if(S.delivery&&S.delivery!==S.date) add(S.delivery,'Delivery day');
-  MSTEPS.filter(st=>st.t==='cal').forEach(st=>add(S.ma[st.k],st.label)); return L.sort((a,b)=>a[0]<b[0]?-1:1); }
+  MSTEPS.filter(st=>st.t==='cal').forEach(st=>add(S.ma[st.k],st.label));
+  /* tester, 28 Nov 2026 #7: Home named the day the deposit is due back, but the calendar didn't have it. Once moving day
+     is over and until it's back; the "Due back by" date the person saved wins over the state-law estimate (the full app's calendar). */
+  try{ const H=S.hm, dep=(H&&H.depBy)||((HD||{}).dates||{}).deposit; if(H&&H.dl!=null&&H.dl<0&&!H.depGot&&dep) add(dep,'Deposit from the old place due back'); }catch(e){}
+  return L.sort((a,b)=>a[0]<b[0]?-1:1); }
 /* every date, into the phone's own calendar, with a reminder the day before */
 function icsText(){ const L=allDates(), stamp=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z', esc2=s=>String(s).replace(/[,;\\]/g,m=>'\\'+m);
   const ev=L.map(([d,l],i)=>{ const a=d.replace(/-/g,''), b=addDays(d,1).replace(/-/g,''); return ['BEGIN:VEVENT',`UID:pr-${a}-${i}@packedrabbit.com`,`DTSTAMP:${stamp}`,`DTSTART;VALUE=DATE:${a}`,`DTEND;VALUE=DATE:${b}`,`SUMMARY:${esc2(l)}`,'DESCRIPTION:From The Packed Rabbit','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${esc2(l)}`,'TRIGGER:-PT15H','END:VALARM','END:VEVENT'].join('\r\n'); });
@@ -1066,6 +1070,8 @@ const OWED_KINDS = [
   { k: "truck", n: "Truck or trailer rental deposit", hint: "Usually released within days of the return. Keep the return receipt." },
   { k: "util", n: "Utility deposit", hint: "Returned on the final bill, or as a check, after service ends." },
   { k: "return", n: "Unused supplies to return", hint: "Most stores take unopened boxes back. The receipt shows the return deadline." },
+  /* owner, 4 Dec 2026: a pet deposit is owed back too; offered only for a move with pets */
+  { k: "pet", n: "Pet deposit on the old place", hint: "Often held with the security deposit, under the same deadline. Your lease says whether it comes back; a pet fee usually doesn't." },
   { k: "other", n: "Something else", hint: "" },
 ];
 const COVER_PER_LB = 0.6;
@@ -1166,8 +1172,16 @@ function moneyKept(st) {
   return { back, notSpent, kept, warn, counted: t(back) + t(notSpent), backTotal: t(back), notSpentTotal: t(notSpent), protectedTotal: t(kept) };
 }
 
+const NOPE = /^(no|none|0|nope|n\/a)$/i;
+function hasPets(st) {
+  const s = st || {}, p = s.profile || {};
+  if ((s.pets || []).length || p.petsYN === "yes") return true;
+  if (p.petsYN === "no") return false;
+  const c = String(p.petsCount || "").trim();
+  return !!c && !NOPE.test(c);
+}
 const BUDGET_NAMES = ["Movers", "Packing help", "Supplies", "Storage", "Insurance", "Travel", "Pet care", "Cleaning", "Deposits", "Utilities", "Tips", "Food", "Accessibility services", "Furniture assembly", "Junk removal", "Unexpected"];
-  return {amt,money,plural,daysUntil,moneyKept,depositDue,depositWords,addrFrom,addrTo,OWED_KINDS,SAVE_KINDS,BUDGET_NAMES}; })();
+  return {amt,money,plural,daysUntil,moneyKept,depositDue,depositWords,addrFrom,addrTo,OWED_KINDS,SAVE_KINDS,BUDGET_NAMES,hasPets}; })();
 const mnSt=()=>{ const s=S.mnSt||{}; return s.move?s:Object.assign({},s,{move:{}}); };
 async function mnLoad(){ let st=null; try{ st=JSON.parse(await idbGet('moving-command-center-v1')||'null'); }catch(e){} S.mnSt=st||{}; return S.mnSt; }
 async function mnGo(which){ await mnLoad(); S.mkOpen=''; S.mnUndo=null; S.mk=null; show(which==='budget'?'buHome':which==='owed'?'owHome':'mnHome'); }
@@ -1190,8 +1204,8 @@ const owDd=x=>x&&x.dueBy?MK.daysUntil(new Date(x.dueBy+'T23:59')):null;
 const owLine=x=>{ if(x.got) return 'Back.'; const d=owDd(x); return d===null?'No due date yet.':d<0?`Overdue by ${MK.plural(-d,'day')}.`:d===0?'Due today.':`Due in ${MK.plural(d,'day')}.`; };
 const owLetter=x=>[`${x.who?x.who+',':'Hello,'}`,'',`I'm writing about the ${String(x.what||'').toLowerCase()}${x.amount?` of ${MK.money(MK.amt(x.amount))}`:''}.${x.dueBy?` It was due back by ${mnDay(x.dueBy)}.`:''} I haven't received it.`,'','Please send it, or an itemized list of any deductions, to the address below within 10 days, and confirm by reply.','',String(MK.addrTo(mnSt())||'').trim(),'','Thank you.'].join('\n');
 /* the app's own add(): a deposit on the old place comes in with the landlord, the amount and the date the law gives */
-function owDraft(k){ const st=mnSt(), kind=owKind(k), mo=st.moveout||{}, q=st.quote||{}, bid=(q.bids||[]).find(b=>b.id===q.booked), law=k==='lease'?MK.depositDue(st):null;
-  return {kind:k, what:kind.n, who:k==='lease'?(mo.landlord||''):k==='mover'&&bid?(bid.name||''):'', amount:k==='lease'?(mo.deposit||''):'', dueBy:law?law.date:'', got:false,
+function owDraft(k){ const st=mnSt(), kind=owKind(k), mo=st.moveout||{}, q=st.quote||{}, bid=(q.bids||[]).find(b=>b.id===q.booked), law=k==='lease'||k==='pet'?MK.depositDue(st):null;
+  return {kind:k, what:kind.n, who:k==='lease'||k==='pet'?(mo.landlord||''):k==='mover'&&bid?(bid.name||''):'', amount:k==='lease'?(mo.deposit||''):'', dueBy:law?law.date:'', got:false,
     note:law?`${law.state} law: ${MK.depositWords(law.state,law.days)} after you move out (${law.cite}). Counted from loading day; change it if you hand the keys back later.`:''}; }
 /* what it kept: where "Open the record" goes in the new flow, when that part is here */
 const mkOpen=o=>!o?'':o[0]==='owed'?'data-mngo="owed"':o[0]==='moveout'?'data-mogo="1"':o[0]==='moveday'?'data-mdgo=""':o[0]==='bigs'||o[0]==='big'?'data-go="lbig"':'';
@@ -1494,7 +1508,7 @@ const moveCube=()=>Math.round((S.boxes.reduce((s,b)=>s+boxCube(b),0)+S.big.reduc
 function roughDate(x){ const t=today0(); if(x==='This month'){ t.setDate(Math.min(28,Math.max(t.getDate()+10,15))); } else if(x==='Next month'){ t.setMonth(t.getMonth()+1,15); } else { t.setMonth(t.getMonth()+2,15); } return t.toISOString().slice(0,10); }
 function packetText(){ const pcs=S.big.reduce((s,b)=>s+pieces(b),0), big=S.big.map(b=>b.what+(b.size&&!FIXED.test(b.what)?' ('+b.size+')':'')), heavy=S.big.filter(b=>HEAVY.test(b.size||'')).map(b=>b.what);
   return [`Moving ${S.date?(S.rough?'around ':'on ')+fmtD(S.date):'soon, date to come'}${S.far&&S.far!=='Not sure yet'?', '+S.far.toLowerCase():''}.`,
-    `About ${moveCube().toLocaleString()} cubic feet: ${S.boxes.length} ${S.boxes.length===1?'box':'boxes'} and ${pcs} pieces of furniture.`,
+    `About ${moveCube().toLocaleString()} cubic feet: ${S.boxes.length} ${S.boxes.length===1?'box':'boxes'} and ${pcs} ${pcs===1?'piece':'pieces'} of furniture.`,
     big.length?`Furniture: ${big.slice(0,14).join(', ')}${big.length>14?', and more':''}.`:null,
     heavy.length?`Heavy: ${heavy.join(', ')}.`:null,
     `Stairs: ${(S.stairs||'not sure').toLowerCase()}. Walk from the truck: ${(S.door||'not sure').toLowerCase()}.`,
@@ -1574,7 +1588,9 @@ const nextSteps=()=>{ const fw=finalWeek(), need=st=>STILLNEEDED.includes(st.k)?
   /* tester, 12 and 13 Nov: "Update your license, Nov 11" came before "Check everything arrived, Oct 30". In the final
      week the one nearest today comes first, by its date, not by how many weeks it sits from moving day. */
   const due=st=>{ const d=dueOf(st); return d?Math.abs(d-today0()):0; };
-  return MSTEPS.filter(st=>st.on()&&S.ma[st.k]==null&&!(fw&&st.w>4&&!need(st))).sort((a,b)=>((S.snooze||{})[a.k]?1:0)-((S.snooze||{})[b.k]?1:0)||(fw?(need(b)-need(a))||due(a)-due(b):b.w-a.w)); };
+  /* tester, 29 Nov 2026 #7 (the full app's moveIsOver): once delivery day is over, only the after-the-move steps are ahead */
+  const over=(()=>{ const d=S.delivery||S.date; return !!d&&new Date(d+'T12:00')<today0(); })();
+  return MSTEPS.filter(st=>st.on()&&S.ma[st.k]==null&&!(fw&&st.w>4&&!need(st))&&!(over&&st.w>=0)).sort((a,b)=>((S.snooze||{})[a.k]?1:0)-((S.snooze||{})[b.k]?1:0)||(fw?(need(b)-need(a))||due(a)-due(b):b.w-a.w)); };
 function dueLine(st){ const d=dueOf(st); if(!d) return "Whenever you're ready."; const n=Math.round((d-today0())/864e5), f=d.toLocaleDateString('en-US',{month:'long',day:'numeric'});
   return n>0?`Not due until ${f}.`:n===0?"Due today.":`Best done now.`; }
 function stepCard(st){ const a=S.ma[st.k];
@@ -1603,14 +1619,16 @@ const P={
       body:`${chips}<div class="field microw" style="margin-top:12px"><input id="tq" value="${esc(q)}" placeholder="${isStore()?'Search your bins':'Search your boxes'}" aria-label="${isStore()?'Search your bins':'Search your boxes'}"><button type="button" class="mic" data-mic="tq" aria-label="Say it out loud"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>${found}${price}${hit?'':'<button class="link" id="tryNot">Not now</button>'}`}); },
   /* panel, 13 Nov: pack a box in three taps. The photo comes first, the words second, then Save. The room, the size and
      where it goes copy the last box, and all of them can be changed. The size is shown, never required (owner, 9 Nov). */
+  /* owner, 4 Dec 2026: size is the one thing every box needs; brand and the rest stay optional. Save waits for a size
+     (tester, 28 Nov 2026 #15: a box with no size was called Medium). */
   quick:()=>{ qkPrefill(S.boxes[S.boxes.length-1]); qkApply(); const NOTC=/^(Donate|Sell|Not sure)$/;
     const photos=S.photos.length?`<div class="shots">${S.photos.map((u,i)=>`<div class="shotw"><img class="shot" src="${u}" alt="Photo ${i+1}"><button class="unshot" data-unshot="${i}" aria-label="Remove photo ${i+1}">Remove</button></div>`).join('')}</div><label tabindex="0" role="button" class="choice lab">Add another photo<input type="file" accept="image/*" multiple hidden data-pic></label>`
       :(S.camOk?`<label tabindex="0" role="button" class="cta lab">Take a photo<input type="file" accept="image/*" capture="environment" hidden data-pic></label>`:`<button class="cta" id="askcam">Take a photo</button><input type="file" accept="image/*" capture="environment" hidden data-pic>`);
     const where=!S.room?'':isStore()?`Kept in the ${esc(lc(S.room))}.`:`From the ${esc(lc(S.room))}${S.dest&&S.dest!==S.room?(NOTC.test(S.dest)?` (${esc(lc(S.dest))})`:isStore()?`, kept in the ${esc(lc(S.dest))}`:`, going to the ${esc(lc(S.dest))}`):''}.`;
     const st=isStore(), bx=st?'bin':'box';
-    const sizes=`<p class="qlabel">Size <span style="font-weight:600;color:var(--muted)">(optional)</span></p><div class="sizes" role="group" aria-label="Size">${["XS","S","M","L","XL"].map(k=>`<button class="choice ${S.size===k?'on':''}" data-qsize="${k}" aria-pressed="${S.size===k}" aria-label="${({XS:'Extra small',S:'Small',M:'Medium',L:'Large',XL:'Extra large'})[k]}">${k}<small>${({XS:'Extra small',S:'Small',M:'Medium',L:'Large',XL:'Extra large'})[k]}</small></button>`).join('')}</div>`;
+    const sizes=`<p class="qlabel">Size</p><div class="sizes" role="group" aria-label="Size">${["XS","S","M","L","XL"].map(k=>`<button class="choice ${S.size===k?'on':''}" data-qsize="${k}" aria-pressed="${S.size===k}" aria-label="${({XS:'Extra small',S:'Small',M:'Medium',L:'Large',XL:'Extra large'})[k]}">${k}<small>${({XS:'Extra small',S:'Small',M:'Medium',L:'Large',XL:'Extra large'})[k]}</small></button>`).join('')}</div>`;
     return ({h:S.room?`This is ${code()}.`:(S.boxes.length?`${st?'Bin':'Box'} ${S.boxes.length+1}.`:`Your first ${bx}.`), sub:S.room?`Write it on the ${bx}. ${where}`:'Take a photo inside it before you close it.',
-      body:`${photos}${(S.room&&!S.qkCarried)||st?'':(()=>{ let q=quickRooms(true); if(S.room&&!q.includes(S.room)) q=[S.room,...q]; /* panel, 25 Nov 2026: box two took box one's room without asking; now the room shows, already picked, every box */ return q.length?`<p class="qlabel">${S.room?'Same room?':'Which room is it from?'}</p><div class="choices${q.length>2?' two':''}" role="group" aria-label="Which room is it from?">${q.map(r=>`<button class="choice ${S.room===r?'on':''}" data-qkroom="${esc(r)}" aria-pressed="${S.room===r}">${esc(r)}</button>`).join('')}</div>${roomPick('qkroom','Another room')}`:roomPick('qkroom','Which room is it from?'); })()}${isStore()?keepPick():''}<p class="qlabel"><label for="words">What's going inside?</label></p><div class="field microw" style="margin-top:8px"><input id="words" value="${esc(S.words||'')}" placeholder="${esc(wordsHint())}"><button type="button" class="mic" data-mic="words" aria-label="Say it out loud"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>${sizes}<button class="${S.photos.length?'cta':'choice qkplain'}" id="qkSave" ${S.room?'':'disabled'}${st&&!S.room?' aria-describedby="qkWhy"':''}>Save this ${bx}</button>${st&&!S.room?`<p class="hint" id="qkWhy" style="text-align:center">Pick where it's kept, and Save is ready.</p>`:''}${S.room?`<button class="link" data-go="special" id="qkMarks">Mark it fragile, open first and more</button><button class="link" data-go="startFull">${st?'Brand and size, step by step':'Change the room or where it goes'}</button>`:''}`}); },
+      body:`${photos}${(S.room&&!S.qkCarried)||st?'':(()=>{ let q=quickRooms(true); if(S.room&&!q.includes(S.room)) q=[S.room,...q]; /* panel, 25 Nov 2026: box two took box one's room without asking; now the room shows, already picked, every box */ return q.length?`<p class="qlabel">${S.room?'Same room?':'Which room is it from?'}</p><div class="choices${q.length>2?' two':''}" role="group" aria-label="Which room is it from?">${q.map(r=>`<button class="choice ${S.room===r?'on':''}" data-qkroom="${esc(r)}" aria-pressed="${S.room===r}">${esc(r)}</button>`).join('')}</div>${roomPick('qkroom','Another room')}`:roomPick('qkroom','Which room is it from?'); })()}${isStore()?keepPick():''}<p class="qlabel"><label for="words">What's going inside?</label></p><div class="field microw" style="margin-top:8px"><input id="words" value="${esc(S.words||'')}" placeholder="${esc(wordsHint())}"><button type="button" class="mic" data-mic="words" aria-label="Say it out loud"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div>${sizes}<button class="${S.photos.length?'cta':'choice qkplain'}" id="qkSave" ${S.room&&S.size?'':'disabled'}${st&&!S.room?' aria-describedby="qkWhy"':''}>Save this ${bx}</button>${st&&!S.room?`<p class="hint" id="qkWhy" style="text-align:center">Pick where it's kept, and Save is ready.</p>`:''}${S.room?`<button class="link" data-go="special" id="qkMarks">Mark it fragile, open first and more</button><button class="link" data-go="startFull">${st?'Brand and size, step by step':'Change the room or where it goes'}</button>`:''}`}); },
   firstBox:()=>isStore()?({h:"Your first bin.", sub:"Photograph it. Say where it's kept. Find it.", body:`<button class="cta" data-go="start">Add my first bin</button>`}):({h:"Your first box.", sub:"Pack it. Photograph it. Find it.", body:`<button class="cta" data-go="start">Let's pack it</button>`}),
   start:()=>isStore()?({h:S.boxes.length?`Bin ${S.boxes.length+1}. Where is it kept?`:"Where is it kept?", sub:"Its code comes from where it's kept.",
     body:`<div class="choices two" role="group" aria-label="Where is it kept?">${KEEPS.map(r=>`<button class="choice" data-room="${esc(r)}">${esc(r)}</button>`).join('')}</div>${roomPick('otherroom','Somewhere else',keepOpts('Somewhere else'),'Keep it there')}`}):({h:S.boxes.length?`Box ${S.boxes.length+1}. Which room is it from?`:"Which room is it from?", sub:S.boxes.length?"The same room or a new one.":"Start somewhere you don't use every day.",
@@ -1660,7 +1678,8 @@ const P={
     if(H.mode==='dates'&&isStore()){ one=n?`${pl(n,'bin','bins')}, and where each one is kept.`:'Add your first bin.'; sub='Search any word on a bin: ornaments, the printer, winter coats.'; act=`<button class="cta" data-go="${n?'lvault':'start'}">${n?'Find a bin':'Add a bin'}</button><button class="link" data-go="hdate">Moving after all? Pick the date</button>`; art='mNone'; }
     else if(H.mode==='dates'){ one='When are you moving?'; sub='Everything else counts back from that one date.'; act=`<button class="cta" data-go="hdate">Pick the date</button>`; art='mNone'; }
     else if(H.mode==='today'){ cd='<b>Today</b> is loading day'; one=H.truck.left?`${pl(H.truck.left,'thing')} to go on the truck.`:'Everything is on the truck.'; sub=H.truck.left?'Boxes and furniture together.':'Walk the rooms once more before the truck leaves.'; act=`<button class="cta" data-mdgo="">Open moving day</button>`; art='mDay'; }
-    else if(H.mode==='transit'){ cd=`<b>${H.dd}</b> ${H.dd===1?'day':'days'} until delivery`; one='Your things are on the road.'; sub=`${H.truck.onTruck?pl(H.truck.onTruck,'thing')+' on the truck. ':''}Tonight, put the room signs up${H.openFirst?' and keep the Open First box where you can reach it':''}.`; act=`<button class="cta" data-mdgo="">Get ready for delivery</button>`; art='mRoad'; }
+    /* tester, 28 Nov 2026 #8: not "Tonight" two nights before delivery; the night before, it is */
+    else if(H.mode==='transit'){ cd=`<b>${H.dd}</b> ${H.dd===1?'day':'days'} until delivery`; one='Your things are on the road.'; sub=`${H.truck.onTruck?pl(H.truck.onTruck,'thing')+' on the truck. ':''}${H.dd>1?'Before it arrives':'Tonight'}, put the room signs up${H.openFirst?' and keep the Open First box where you can reach it':''}.`; act=`<button class="cta" data-mdgo="">Get ready for delivery</button>`; art='mRoad'; }
     else if(H.mode==='delivery'){ cd='<b>Today</b> your things arrive'; const k=H.truck.onTruck||0, inN=H.truck.inN||0;
       /* tester, 12 and 13 Nov: with nothing ticked onto the truck it said "Everything is in." It says that only when
          everything that went on the truck has been checked in. */
@@ -1781,7 +1800,8 @@ const P={
       <p class="qlabel"><label for="kaSpot">Spot <span style="font-weight:600;color:var(--muted)">(optional)</span></label></p><div class="field"><input id="kaSpot" value="${esc(sp)}" maxlength="80" placeholder="Top shelf, by the hatch"></div>
       <button class="cta" id="kaSave">Save</button><button class="link" id="kaBack">Not now</button>`}); },
   boxSaved:()=>{ const n=S.boxes.length, last=S.boxes[n-1], st=isStore(); return ({say:"Saved.", h:`${last.code} is ${st?'saved':'packed'}.`, sub:(st?`${keptSay(last)} `:'')+(last.photo||(last.photos&&last.photos.length)?"It's in your Boxes tab, with its photo.":"It's in your Boxes tab."), body:`<div class="choices"><button class="cta" style="margin-top:0" data-go="start">${st?'Add the next bin':'Pack the next box'}</button><button class="choice" data-go="toobig">Something won't fit in a box</button>${S.homeMode?'<button class="choice" id="backMove">Back to my boxes</button>':S.walked?'<button class="choice" id="backMove">Back to my move</button>':S.paid&&window.__APP?'<button class="choice" data-openmove="1">Open my move</button>':''}</div><button class="link" data-go="startFull">${st?"Brand and size, step by step":'Change room'}</button>`}); },
-  boxesTab:()=>({say:`${(S.boxes[S.boxes.length-1]||{}).code||'Your box'} is saved.`, h:"Your Boxes tab is ready.", sub:"It's in the bar below.", body:`<button class="cta" data-go="learnAdd">Next</button><button class="link" data-go="start">${isStore()?'Add another bin first':'Pack another box first'}</button>`}),
+  /* tester (Android), storage mode's first bin: it said "Your Boxes tab is ready." for a bin; storage says where the bins are, as Android does */
+  boxesTab:()=>({say:`${(S.boxes[S.boxes.length-1]||{}).code||'Your box'} is saved.`, h:isStore()?"Your bins are in the Boxes tab.":"Your Boxes tab is ready.", sub:"It's in the bar below.", body:`<button class="cta" data-go="learnAdd">Next</button><button class="link" data-go="start">${isStore()?'Add another bin first':'Pack another box first'}</button>`}),
   learnAdd:()=>({count:"1 of 2", h:"Next time: Boxes, then Add a box.", sub:isStore()?"Where it's kept, what's inside, a picture.":"Room, size, what's inside, where it goes, a picture.", body:`<button class="cta" data-go="learnFind">Next</button>${needsInstall()?`<div class="packtip keepsafe"><b>Keep your boxes safe.</b><p>Add it to your home screen, and your list stays with it.</p><button class="choice" id="howInstall">Show me how</button></div>`:''}`}),
   learnFind:()=>{ const w=((S.boxes.find(b=>!isPriv(b))||{}).words||'coats').split(/[ ,]+/)[0]||'coats'; return ({count:"2 of 2", h:"To find a box, type or say what's in it.", sub:"Or tap the microphone and say it.", body:`<div class="field microw"><input id="tryfind" placeholder="Try &quot;${esc(w)}&quot;" aria-label="Find a box"><button type="button" class="mic" data-mic="tryfind" aria-label="Say it out loud"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div><div id="tryres" aria-live="polite" style="width:100%;max-width:310px"></div>${trying()?`<button class="cta" data-go="start">${isStore()?'Add the next bin':'Pack the next box'}</button>`:'<button class="cta" data-go="toobig">Next: the big stuff</button>'}`}); },
   learnSay:()=>({count:"3 of 3", h:"Or say it out loud.", sub:"Tap the microphone and say what's in the box.", body:`<div class="field microw"><input id="trysay" placeholder="coats, boots, scarves" aria-label="Try saying what's in a box"><button type="button" class="mic" data-mic="trysay" aria-label="Say it out loud"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button></div><p class="hint" id="michint" hidden></p>${trying()?`<button class="cta" data-go="start">${isStore()?'Add the next bin':'Pack the next box'}</button>`:'<button class="cta" data-go="toobig">Next: the big stuff</button>'}`}),
@@ -1918,7 +1938,7 @@ const P={
   cubic:()=>{ const bx=S.boxes.reduce((s,b)=>s+boxCube(b),0), bg=S.big.reduce((s,b)=>s+cube(b),0), tot=Math.round((bx+bg)/10)*10||0, pcs=S.big.reduce((s,b)=>s+pieces(b),0);
     const fl=homeFloor(), byHome=!!fl&&tot*1.1*1.15<fl*0.6;
     return ({say:"Your move, measured.", h:`About ${tot.toLocaleString()} cubic feet${byHome?' so far':''}.`, sub:byHome?`A home your size usually needs ${truckFor(tot*1.1)}, even before everything is counted.`:`That's about ${truckFor(tot*1.1)}. The rabbit plans with the bigger size, so you won't come up short.`,
-      body:`<ul class="list"><li>${S.boxes.length} ${S.boxes.length===1?'box':'boxes'}<span>${Math.round(bx)} cu ft</span></li><li>${pcs} pieces of big stuff<span>${Math.round(bg)} cu ft</span></li></ul><button class="cta" id="toLeave">${isStore()?'Next':'Next: your move'}</button><button class="link" id="addMore">Add something else</button>`}); },
+      body:`<ul class="list"><li>${S.boxes.length} ${S.boxes.length===1?'box':'boxes'}<span>${Math.round(bx)} cu ft</span></li><li>${pcs} ${pcs===1?'piece':'pieces'} of big stuff<span>${Math.round(bg)} cu ft</span></li></ul><button class="cta" id="toLeave">${isStore()?'Next':'Next: your move'}</button><button class="link" id="addMore">Add something else</button>`}); },
   mto:()=>({count:'1 of 6', say:"Next, your move.", h:"Where are you going?", sub:"A city, or a ZIP code.", scene:'mto',
     body:`${placeField('mto',S.to,'City, state or ZIP','Where you are moving to')}<button class="cta" id="toNext">Next</button><button class="link" id="toNot">Not sure yet</button>`}),
   mfrom:()=>({count:'2 of 6', say:S.to?esc(S.to)+'.':'', h:"And where are you coming from?", sub:"Your ZIP code is enough.", scene:'mfrom',
@@ -2048,7 +2068,7 @@ const P={
     return ({say:'Money owed to you.', h:open.length?`${MK.money(total)} still owed to you.`:L.length?'Everything has come back.':'Money owed to you.', sub:late.length?`${MK.plural(late.length,'thing')} overdue. Open it and the letter is written for you.`:'Deposits and refunds from the move, each with the date it\'s due back. When a date passes, the letter is written for you.', scene:'house',
       body:`${back>0?`<p class="lsub"><b>${MK.money(back)}</b> back so far.</p>`:''}${L.length?`<ul class="list aplist">${L.map(x=>{ const d=owDd(x), warn=!x.got&&d!==null&&d<0; return `<li class="aprow"><button type="button" class="apchk${x.got?' on':''}" role="checkbox" aria-checked="${!!x.got}" data-owgot="${esc(x.id)}" aria-label="Got it back: ${esc(x.what)}"></button><button type="button" class="apt molink${warn?' late':''}" data-owi="${esc(x.id)}"><b>${esc(x.what)}${x.amount?`, ${MK.money(MK.amt(x.amount))}`:''}</b>${esc(owLine(x))}</button></li>`; }).join('')}</ul>`:''}${mnUndoLine()}<button class="cta" data-go="owAdd">Add something owed to you</button>`}); },
   owAdd:()=>({say:'Money owed to you.', h:'What is it?', sub:'Each comes with the date it\'s due back.', scene:'house',
-    body:`<div class="choices">${MK.OWED_KINDS.map(k=>`<button class="choice" data-owkind="${k.k}">${esc(k.n)}</button>`).join('')}</div>`}),
+    body:`<div class="choices">${MK.OWED_KINDS.filter(k=>k.k!=='pet'||MK.hasPets(mnSt())).map(k=>`<button class="choice" data-owkind="${k.k}">${esc(k.n)}</button>`).join('')}</div>`}),
   owAmt:()=>{ const x=S.ow||{}, k=owKind(x.kind); return ({say:`${x.what||k.n}.`, h:'How much?', sub:k.hint||'What you paid, or what you are owed.', scene:'house',
     body:`<div class="field"><input id="owAmtIn" inputmode="decimal" value="${esc(x.amount||'')}" placeholder="$" aria-label="How much, in dollars"></div><button class="cta" id="owNext">Next</button><button class="link" id="owSkip">I don't know yet</button>`}); },
   owDue:()=>{ const x=S.ow||{}; return ({say:`${x.what||'It'}.`, h:'When is it due back?', sub:S.owDue?`${dateSub('owDue')}${x.note&&S.owDue===S.owLaw?` ${x.note.split(' Counted')[0]}`:''}`:'Your lease, the contract or the receipt says. Tap the day.', scene:'blank',
@@ -2325,13 +2345,13 @@ function wire(id){
     wirePick('qkroom',qkRoom);
     /* tester, 29 Nov 2026 #4 and #5: a room picked from the list readies Save at once and is kept through a close,
        without moving focus or the page (the list still never moves on by itself) */
-    const qkPend=(sel,k)=>{ if(!sel) return; sel.addEventListener('change',()=>{ if(!sel.value) return; S.qkPick=sel.value; S.qkPickK=k; keep(); const sv=$('#qkSave'); if(sv){ sv.disabled=false; sv.removeAttribute('aria-describedby'); } }); };
+    const qkPend=(sel,k)=>{ if(!sel) return; sel.addEventListener('change',()=>{ if(!sel.value) return; S.qkPick=sel.value; S.qkPickK=k; keep(); const sv=$('#qkSave'); if(sv&&S.size){ sv.disabled=false; sv.removeAttribute('aria-describedby'); } }); };
     qkPend($('#qkroom'),'room'); qkPend($('#qkeep'),'keep');
     const mk=$('#qkMarks'); if(mk) mk.addEventListener('click',()=>{ keep(); S.dest=S.dest||S.room; },true);
     /* storage (owner, 24 Nov): where it's kept is the bin's room and where it goes, so its code, label and search agree */
     phone.querySelectorAll('[data-qkeep]').forEach(b=>b.onclick=()=>{ S.qkPick=''; keep(); S.room=S.dest=b.dataset.qkeep; show('quick',true); });
     wirePick('qkeep',v=>{ S.qkPick=''; keep(); S.room=S.dest=v; show('quick',true); });
-    $('#qkSave').onclick=()=>{ keep(); qkApply(); if(!S.room) return; S.dest=S.dest||S.room; packSave(); };
+    $('#qkSave').onclick=()=>{ keep(); qkApply(); if(!S.room||!S.size) return; S.dest=S.dest||S.room; packSave(); };
   }
   if(id==='words'){
     /* storage: where it's kept was the first question, so it isn't asked again */
@@ -3008,7 +3028,10 @@ function homeRead(st){ if(!st) return null; const mv=st.move||{}, at=d=>new Date
   let pi; if(!lo) pi=Math.max(0,HPH.indexOf(mv.phase)); else if(dl>0) pi=dl<=7?3:dl<=28?2:dl<=56?1:0; else if(dd===0&&dl<0) pi=5; else if(dl===0) pi=4; else if(dd!==null&&dd>0) pi=5; else pi=6;
   /* tester, 8 Nov: on day 9 the one thing still offered "Plan the journey itself". Once the truck is loaded,
      tasks from before moving day are over; after delivery, moving day's are too. */
-  const hide=t=>((st.profile||{}).stage==='booked'&&HBOOKED.includes(t.t))||(pi>=3&&t.phase===HPH[0])||(pi>=5&&HPH.indexOf(t.phase)>=0&&HPH.indexOf(t.phase)<(pi>=6?5:4));
+  /* tester, 29 Nov 2026 #7 (the full app's stepHidden and taskPhaseIdx): once delivery day is over, only the first week
+     after is still ahead; the license, registration and voter jobs are done after the move, so they stay. Hidden, never ticked. */
+  const tpi=t=>/^(change your driver's license address|update the car registration|update voter registration)$/i.test(String(t.t||'').trim())?6:HPH.indexOf(t.phase);
+  const hide=t=>((st.profile||{}).stage==='booked'&&HBOOKED.includes(t.t))||(pi>=3&&t.phase===HPH[0])||(pi>=5&&tpi(t)>=0&&tpi(t)<(pi>=6?6:4));
   const open=(st.tasks||[]).filter(t=>t&&t.t&&!t.done&&!t.who&&!hide(t)), ph=HPH[pi];
   const inPh=open.filter(t=>t.phase===ph), crit=open.filter(t=>t.critical&&t.phase!==ph), behind=open.filter(t=>!t.critical&&HPH.indexOf(t.phase)>=0&&HPH.indexOf(t.phase)<pi);
   const pool=mv.energy==='red'?[...inPh.filter(t=>t.critical),...inPh,...crit,...behind]:[...inPh,...crit,...behind], seen=new Set();
@@ -3020,7 +3043,10 @@ function homeRead(st){ if(!st) return null; const mv=st.move||{}, at=d=>new Date
   /* tester, 13 Nov: two boxes, one with a passport, never went on the truck and nothing after the move said so. Once
      loading day is over and things were ticked onto the truck, anything never ticked on (and not riding with you) is named. */
   const usedTruck=bx.some(b=>b.loaded||b.delivered)||bg.some(g=>g.loaded||g.delivered);
-  const never=dl!==null&&dl<0&&usedTruck?[...bx.filter(b=>!b.loaded&&!b.delivered&&!b.unpacked).map(b=>b.code),...bg.filter(g=>!g.loaded&&!g.delivered).map(g=>g.name)].filter(Boolean):[];
+  /* tester, 29 Nov 2026 #2 (the full app's madeAfterLoading): a box the crew (or you) added at the new place after
+     loading day never could have gone on the truck. Boxes without a made time count as before. */
+  const madeAfter=b=>!!(mv.date&&b.made&&b.made>new Date(mv.date+'T23:59:59').getTime());
+  const never=dl!==null&&dl<0&&usedTruck?[...bx.filter(b=>!b.loaded&&!b.delivered&&!b.unpacked&&!madeAfter(b)).map(b=>b.code),...bg.filter(g=>!g.loaded&&!g.delivered).map(g=>g.name)].filter(Boolean):[];
   truck.inN=bx.filter(b=>b.delivered).length+bg.filter(g=>g.delivered).length;
   const td=hIso(new Date()), next=(st.appts||[]).filter(a=>a&&a.date&&!a.done&&String(a.date).slice(0,10)>=td).map(a=>({d:String(a.date).slice(0,10),w:String(a.what||'An appointment'),win:String(a.win||'')}));
   /* tester, 8 Nov: December 12 showed twice, "Movers, loading" and "Loading day". The day is listed once. */
@@ -3039,7 +3065,7 @@ function homeRead(st){ if(!st) return null; const mv=st.move||{}, at=d=>new Date
   const wide=(st.bigs||[]).filter(g=>g&&g.name&&+g.w>0&&(g.measured||!g.fromPreset)).sort((a,b)=>+b.w - +a.w)[0];
   const stay=(st.bigs||[]).filter(g=>g&&g.name&&g.plan&&!/^(move|store)$/.test(g.plan)).map(g=>({id:g.id,name:String(g.name),plan:g.plan}));
   const recent=(st.tasks||[]).filter(x=>x&&x.done&&x.doneAt&&Date.now()-x.doneAt<48*3600000).sort((a,b)=>b.doneAt-a.doneAt).slice(0,3).map(x=>({id:x.id,t:String(x.t||'')}));
-  return {pi,energy:mv.energy||'green',recent,mode,dl,dd,tasks,truck,lost,never,ld:mv.date||'',dv:mv.delivery||'',depGot:(st.owed||[]).some(x=>x&&x.kind==='lease'&&x.got),note,tracked:(st.boxes||[]).some(b=>b.loaded||b.delivered||b.unpacked),openFirst:(st.boxes||[]).some(b=>b&&b.essential),moved:!!(st.settings||{}).movedConfirmed,next,plans,stay,
+  return {pi,energy:mv.energy||'green',recent,mode,dl,dd,tasks,truck,lost,never,ld:mv.date||'',dv:mv.delivery||'',depGot:(st.owed||[]).some(x=>x&&x.kind==='lease'&&x.got),depBy:((st.owed||[]).find(x=>x&&x.kind==='lease')||{}).dueBy||'',note,tracked:(st.boxes||[]).some(b=>b.loaded||b.delivered||b.unpacked),openFirst:(st.boxes||[]).some(b=>b&&b.essential),moved:!!(st.settings||{}).movedConfirmed,next,plans,stay,
     wide:wide?{name:String(wide.name),w:+wide.w}:null,value:(st.bigs||[]).reduce((a,g)=>a+(parseFloat(String((g&&(g.repl||g.price))||'').replace(/[^\d.]/g,''))||0),0),door:String(mv.doorway||'').replace(/[^\d.]/g,'').slice(0,4),
     from:hCity(mv.fromName,mv.from),to:hCity(mv.toName,mv.to)||hCity('',(st.newhome||{}).address),loadAt:lo&&lo.k==='out'?lo.t:null}; }
 /* owner, 24 Nov 2026: "once they end their membership ... they can't add a box, change a box, it's all gonna be read only,
@@ -3335,7 +3361,7 @@ function openMenu(from){ closeSheet(true); opener=from||null; const H=S.hm||{}, 
     try{ await navigator.clipboard.writeText(url); toast(s,'Link copied.'); }catch(e){ toast(s,url); } };
   shut([s,phone.querySelector('.scrim')],true); textSize(); s.querySelector('h3').focus(); }
 const feedbackMail=()=>{ const ua=navigator.userAgent||'', ph=/iPhone|iPod/.test(ua)?'iPhone':/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'iPad':/Android/.test(ua)?'Android':'a computer';
-  const sub=`Feedback (v479, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
+  const sub=`Feedback (v480, ${ph})`, body='What were you trying to do, and did you find it?\n\n\nWhat confused you or slowed you down?\n\n\nDid anything feel wrong, broken or untrustworthy?\n\n\n';
   return 'mailto:hello@packedrabbit.com?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body); };
 /* owner, 11 Nov: "After a person searches a box ask if they opened it, if they emptied it and if it should be marked
    as such so it shows you already opened it or it was moved to…" Asked on the box the search found, one question at a
