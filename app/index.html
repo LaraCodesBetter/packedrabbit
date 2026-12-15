@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jtZXJR3fRpEhJjFPnPHzLOphXxnJ1gbn2COt1049b/8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https: mailto:; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-To4LDbO0lpNYl0v2bT+R17RrFLsIR2mZipcd63GfEzk=' 'sha256-rGJTKik9v9M+/x44vUWd6Jw0n/VBa+DycZe/Lt47mOc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https: mailto:; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes" />
 <title>The Packed Rabbit App: Find My Box, Find My Stuff</title>
 <meta name="theme-color" content="#F2F3F1" />
@@ -32,14 +32,24 @@
   html, body {
     margin: 0; padding: 0; background: #F2F3F1;
     -webkit-font-smoothing: antialiased;
-    /* 15 Dec 2026 (owner: "still not scrolling", every screen, iPhone): no overscroll-behavior on html or body. Recent
-       iPhone Safari stops the whole page scrolling when it is set on the page root, not only the bounce. */
+  }
+  /* Phones and computers other than iPhone and iPad keep the page from bouncing, as before 15 Dec. */
+  html:not(.ios-scroll), html:not(.ios-scroll) body { overscroll-behavior-y: none; }
+  /* 15 Dec 2026 (owner: on iPhone no screen scrolls up or down, taps still work, the side menu scrolls; the live
+     app before the new look did the same). On iPhone and iPad the app scrolls inside its own panel, the way the
+     side menu does, and the page itself stands still. The script after #root turns this on. */
+  html.ios-scroll, html.ios-scroll body { height: 100%; overflow: hidden; }
+  html.ios-scroll #root { position: fixed; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  @media print {
+    html.ios-scroll, html.ios-scroll body { height: auto; overflow: visible; }
+    html.ios-scroll #root { position: static; overflow: visible; }
   }
   @media (prefers-color-scheme: dark) { html, body { background: #0B0D11; } }
   #root { min-height: 100dvh; }
   /* The wait is a truck filling, not a spinner. Inline, because this has to
      draw before any script has loaded. */
   #boot {
+    pointer-events: none;
     position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
     font: 400 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif;
@@ -68,6 +78,31 @@
 </head>
 <body>
 <div id="root"></div>
+<script>
+  /* 15 Dec 2026: on iPhone and iPad the app scrolls inside #root (see the style above). Everything in the app that
+     reads or sets the page's scroll (going back to where you were, To the top, the bar that tucks away) is pointed
+     at #root, so it all works the same. */
+  (function () {
+    var ua = navigator.userAgent || "";
+    if (!(/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1))) return;
+    var sc = document.getElementById("root"), de = document.documentElement;
+    if (!sc) return;
+    de.classList.add("ios-scroll");
+    try {
+      var top = function () { return sc.scrollTop; }, left = function () { return sc.scrollLeft; };
+      Object.defineProperty(window, "scrollY", { configurable: true, get: top });
+      Object.defineProperty(window, "pageYOffset", { configurable: true, get: top });
+      Object.defineProperty(window, "scrollX", { configurable: true, get: left });
+      Object.defineProperty(window, "pageXOffset", { configurable: true, get: left });
+      var to = function (a, b) { if (a && typeof a === "object") sc.scrollTo(a); else sc.scrollTo(+a || 0, +b || 0); };
+      window.scrollTo = to; window.scroll = to;
+      window.scrollBy = function (a, b) { if (a && typeof a === "object") sc.scrollBy(a); else sc.scrollBy(+a || 0, +b || 0); };
+      Object.defineProperty(de, "scrollHeight", { configurable: true, get: function () { return sc.scrollHeight; } });
+      Object.defineProperty(document, "scrollingElement", { configurable: true, get: function () { return sc; } });
+      sc.addEventListener("scroll", function () { window.dispatchEvent(new Event("scroll")); }, { passive: true });
+    } catch (e) { /* scrolling by touch still works without these */ }
+  })();
+</script>
 <div id="boot">
   <div class="brand">The Packed Rabbit</div>
   <svg viewBox="0 0 250 100" aria-hidden="true">
@@ -109,6 +144,10 @@
   </main>
 </noscript>
 <script>
+  /* 15 Dec 2026: the loading screen goes as soon as the app has drawn, not only after every picture has loaded, so a
+     full-screen layer can never be left behind the app. */
+  (function () { var t = setInterval(function () { var r = document.getElementById("root"), b = document.getElementById("boot");
+    if (!b) { clearInterval(t); return; } if (r && r.childNodes.length) { b.remove(); clearInterval(t); } }, 300); })();
   window.addEventListener("load", function () {
     setTimeout(function () {
       var b = document.getElementById("boot");
