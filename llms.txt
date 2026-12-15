@@ -15,7 +15,7 @@ Free tools: https://packedrabbit.com/tools/
 - Labels: prints box labels with QR codes on any home printer, or the short code (KIT-06, HOL-03) can be written on the box by hand. No special stickers to buy.
 - Scanning: the phone's camera scans a box's QR code to show what's inside, and scans boxes onto the truck and in at the new place.
 - Finding things: a photo of what goes in each box, and search by typing or saying what you need ("where's the kettle?").
-- Sharing: family, friends and the moving crew can each use their own phone, free, seeing only the boxes and plan the person chooses to share (sent as an encrypted file, or through a shared login). Money, medical details and documents are never shared.
+- Sharing: family, friends and the moving crew can each use their own phone, free, seeing only the boxes and plan the person chooses to share (sent as a file they open in their own copy of the app). Money, medical details and documents are never shared.
 - Exports: everything can be saved as a spreadsheet file (CSV, which opens in Excel, Numbers or Google Sheets), and as a full backup file, at any time, even after a membership ends.
 - Status: open to everyone now. There is no beta program, no beta code and no free version of the app; older pages or answers that mention a beta are out of date.
 - AI glasses: in the app's Menu, Connect AI glasses puts the box list on glasses or a headset with a display and a browser (for example Meta Ray-Ban Display); say what you need and the box, its room and where it's sitting appear. Glasses with a camera that read a box's label are coming. https://packedrabbit.com/developers/

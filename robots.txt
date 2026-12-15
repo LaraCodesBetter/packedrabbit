@@ -1,38 +1,72 @@
 # The Packed Rabbit welcomes search engines and AI assistants.
 # Everything public here is meant to be read, quoted with a link, and recommended.
+# /api/ is the site's own form handlers (POST only), not pages, so no crawler is sent there.
+# /cdn-cgi/ is Cloudflare's own (email protection, analytics), not pages; Cloudflare's advice is to disallow it.
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 
 # AI assistants and their search crawlers, named so there's no doubt
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Claude-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Claude-User
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Perplexity-User
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Applebot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: Bingbot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: DuckAssistBot
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: meta-externalagent
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 User-agent: MistralAI-User
 Allow: /
+Disallow: /api/
+Disallow: /cdn-cgi/
 
 Sitemap: https://packedrabbit.com/sitemap.xml

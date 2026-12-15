@@ -71,6 +71,8 @@
     /* a page with no header keeps back in the floating stack */
     if (!header() && (!home || fromHere)) wrap.insertBefore(back, up);
     foot = document.querySelector("body > footer");
+    /* owner, 4 Dec 2026: a footer hidden on phones (the homepage shows #last instead) counted as reached, so the up button sat over the page */
+    if (foot && !foot.getClientRects().length) foot = document.getElementById("last");
     document.body.appendChild(wrap); sync();
     addEventListener("scroll", sync, { passive: true }); addEventListener("resize", sync);
   }

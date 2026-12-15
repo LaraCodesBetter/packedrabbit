@@ -1,8 +1,11 @@
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.packedrabbit.app",
-    "sha256_cert_fingerprints": ["PASTE_FROM_PLAY_CONSOLE_APP_SIGNING"]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.packedrabbit.app",
+      "sha256_cert_fingerprints":
+        ["8C:44:8D:BD:42:E2:44:40:BE:99:7F:A4:E3:C3:73:F7:15:5F:0D:CD:98:37:66:E6:4E:82:C4:10:C5:49:A6:C9"]
+    }
   }
-}]
+]
