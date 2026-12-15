@@ -197,6 +197,8 @@ section{padding:56px 0;position:relative}
 .ctanote{flex-basis:100%;margin:-2px 0 0;font-weight:700;font-size:1rem} /* outside review, 15 Nov: the free part beside the button */
 
 header{padding:14px 0;position:sticky;top:0;z-index:5;transition:padding .2s ease}
+/* owner, 4 Dec 2026: text showed through above the floating header as the page scrolled; the page color now fills behind it */
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg) 62%,transparent);pointer-events:none}
 /* Lumi's review, 5 Nov: the floating header took too much of a phone screen. It slims down once you scroll,
    and links land below it. */
 html{scroll-padding-top:84px}
@@ -354,8 +356,41 @@ section.calm{background:none}
   .last{display:flex}
 }
 
+/* owner, 4 Dec 2026: the rabbit walks in again, on the phone's front page. Owner, 5 Dec: the easel as the app's own opening had it:
+   one green line drawing and its word at a time (Pack it, Snap it, Find it), his pointer and red laser dot on each. Words are on the
+   page from the first frame; the film plays once, muted, never blocks a tap. The window shows the film's 1080 x 1080 middle (y 600 to 1680). */
+.rab{display:none}
+@media(max-width:760px){
+.rab{display:block;position:relative;margin:0 0 18px;border-radius:28px;overflow:hidden;aspect-ratio:1/1;background:#1F5E30}
+.rab .pin{position:absolute;left:0;width:100%;top:-55.5556%;height:177.7778%}
+.rab .pin video,.rab .pin img.pst{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.pin{position:absolute;inset:0}
+.pin video,.pin img.pst{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.proom{position:absolute;inset:0;width:100%;height:100%}
+.proom .ln{fill:none;stroke:#8FC59B;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.proom .ch{fill:none;stroke:#CFE6D2;stroke-width:4;stroke-linecap:round;opacity:.55}
+.pboard{position:absolute;left:0;top:0;width:375px;height:514px;transform-origin:0 0;container-type:inline-size}
+.pslides{position:absolute;inset:0}
+.psl{position:absolute;inset:0;opacity:0;transition:opacity .3s ease}
+.psl.now{opacity:1;transition:opacity .45s ease .3s}
+.psl .pdr{position:absolute;left:5%;top:5%;width:80%;height:auto;overflow:visible}
+.psl .pdr *{stroke:#1F5A37;fill:#EFE3D2;stroke-width:4.2;stroke-linecap:round;stroke-linejoin:round}
+.psl .pdr .nf{fill:none}.psl .pdr .f1{fill:#E3DEC6}.psl .pdr .f2{fill:#D3D5B8}.psl .pdr .f3{fill:#BCCBA8}.psl .pdr .tape{fill:#4FA06C}
+.psl .pdr .dash{stroke-dasharray:9 11}.psl .pdr .gnd{fill:#DED0B6;stroke:none}.psl .pdr .bk{opacity:.42}.psl .pdr .pt{fill:none;stroke:none}
+.psl .pdr text{stroke:none;fill:#1F5A37;font:800 18px "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,sans-serif}
+.psl .pdr .t14{font-size:14px}.psl .pdr .t16{font-size:16px}.psl .pdr .t18{font-size:18px}
+.psl .pwd{position:absolute;left:0;right:10%;top:51%;margin:0;text-align:center;white-space:nowrap;font:800 16.5cqw/1 "Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;color:#2E5A3C}
+@media (prefers-reduced-motion: reduce){.psl,.psl.now{transition:none}}
+.pstk{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;transition:opacity .6s ease}.rab.lit .pstk{opacity:1}
+#rpdot{opacity:0;transition:opacity .35s ease}#rpdot.on{opacity:1}
+@media (prefers-reduced-motion: reduce){.pcvs,.pstk,#rpdot{transition:none}}
+.pcvs{position:absolute;left:28.0556%;top:50.4687%;width:19.537%;height:12.9688%;opacity:0;pointer-events:none;transition:opacity .6s ease}.rab.lit .pcvs{opacity:1}.plist li.now{color:#0F3A22}
+.rab .ai{position:absolute;right:14px;top:10px;margin:0;font-size:.72rem;font-weight:600;color:#DDEBDF;opacity:.85;z-index:2}
+}
+
 /* owner, 25 Nov 2026: the new front page */
 .fo-side h1{font-size:clamp(2.5rem,7.4vw,4.4rem);max-width:14ch;line-height:1.02}
+.fo-side h1 .nw{display:inline;color:inherit;white-space:nowrap}/* owner, 4 Dec 2026: "it." never sits alone on a line */
 .fo-side .one{margin:14px 0 0;font-size:clamp(1.2rem,2.6vw,1.45rem);font-weight:800;color:var(--ink)}
 .three{display:grid;gap:10px;margin:22px 0 10px;max-width:420px}
 .three .btn{width:100%;min-height:56px;font-size:1.12rem}
@@ -378,7 +413,7 @@ header .brandrow img.wm{width:168px;height:auto}header.slim .brandrow img.wm{wid
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .peek{display:none;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:6px 14px;text-align:left;line-height:1.25;font-size:15px!important;width:100%;border:0;background:#0D3B22;color:#F2E8D5;font:700 16px var(--sans,inherit);cursor:pointer}
 .peek svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.last{display:none;min-height:100dvh;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px;padding:56px 24px 40px;background:#0D3B22;color:#F2E8D5}
+.last{display:none;min-height:100dvh;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:22px;padding:56px 24px 112px;background:#0D3B22;color:#F2E8D5}
 .last img{width:190px;height:auto}
 .last h2{font-size:1.7rem;margin:0;color:#F2E8D5}
 .last .mail{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;background:#F2E8D5;color:#0D3B22;font-weight:800;font-size:1.06rem;text-decoration:none}
@@ -457,7 +492,7 @@ footer p{margin:0}
 <meta property="og:image:alt" content="Pack it. Snap it. Find it. A line drawing from The Packed Rabbit.">
 <meta name="twitter:image:alt" content="Pack it. Snap it. Find it. A line drawing from The Packed Rabbit.">
 <style id="skipcss">.skip{position:absolute;left:-9999px;top:8px;z-index:9999;background:#14281B;color:#fff;padding:12px 18px;border-radius:10px;font-weight:700;text-decoration:none}.skip:focus{left:8px}</style>
-<script type="application/ld+json" id="pr-page">{"@context":"https://schema.org","@type":"WebPage","@id":"https://packedrabbit.com/#webpage","url":"https://packedrabbit.com/","name":"Pack It. Snap It. Find It. Moving & Storage App | The Packed Rabbit","description":"Photograph what goes in each box, then type or say what you need, and it shows you the box. Every part of your move in one place.","inLanguage":"en-US","dateModified":"2026-12-01T22:15:41Z","keywords":"pack it. snap it. find it. moving & storage app, pack it. snap it. find it, box inventory app, moving box inventory, find my box, find my stuff, which box is it in, what's in my boxes, where did i put it, home inventory, storage bin inventory, storage unit inventory, moving and storage app, moving management, storage management, storage unit management, garage organization, attic storage, basement storage, holiday decoration storage, how to store christmas decorations, how to keep track of moving boxes, how to label moving boxes, how to organize a storage unit, what size storage unit do i need, home inventory for insurance, inventory for a pcs move, packing and unpacking, moving checklist, find things without opening every box, no account, we don't sell your data","isPartOf":{"@type":"WebSite","@id":"https://packedrabbit.com/#site","name":"The Packed Rabbit","url":"https://packedrabbit.com/"},"publisher":{"@id":"https://packedrabbit.com/#org"},"about":{"@id":"https://packedrabbit.com/#app"}}</script>
+<script type="application/ld+json" id="pr-page">{"@context":"https://schema.org","@type":"WebPage","@id":"https://packedrabbit.com/#webpage","url":"https://packedrabbit.com/","name":"Pack It. Snap It. Find It. Moving & Storage App | The Packed Rabbit","description":"Photograph what goes in each box, then type or say what you need, and it shows you the box. Every part of your move in one place.","inLanguage":"en-US","dateModified":"2026-12-14T18:44:49Z","keywords":"pack it. snap it. find it. moving & storage app, pack it. snap it. find it, box inventory app, moving box inventory, find my box, find my stuff, which box is it in, what's in my boxes, where did i put it, home inventory, storage bin inventory, storage unit inventory, moving and storage app, moving management, storage management, storage unit management, garage organization, attic storage, basement storage, holiday decoration storage, how to store christmas decorations, how to keep track of moving boxes, how to label moving boxes, how to organize a storage unit, what size storage unit do i need, home inventory for insurance, inventory for a pcs move, packing and unpacking, moving checklist, find things without opening every box, no account, we don't sell your data","isPartOf":{"@type":"WebSite","@id":"https://packedrabbit.com/#site","name":"The Packed Rabbit","url":"https://packedrabbit.com/"},"publisher":{"@id":"https://packedrabbit.com/#org"},"about":{"@id":"https://packedrabbit.com/#app"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
@@ -475,30 +510,92 @@ footer p{margin:0}
   <figure class="fo-fig"><figcaption>Optional preview. Tap through the first screens.</figcaption>
   <div class="fo-phone"><iframe src="app/start/?site" title="Optional preview: the app's first screens" allow="camera; microphone" loading="lazy"></iframe></div></figure>
   <div class="fo-side">
-    <h1 id="fo-h"><span class="g">Pack it.</span> Snap it. Find it.</h1><!-- owner, 1 Dec 2026: the scam headline comes off the site; the rabbit's line leads -->
+    <figure class="rab" aria-label="A felt rabbit in a monocle walks to his easel. On the board, one drawing at a time: Pack it, a box being packed. Snap it, a camera. Find it, a magnifying glass on the right box.">
+      <div class="pin" aria-hidden="true">
+      <video id="rabv" muted playsinline preload="metadata" poster="media/rabbit-entrance-first-full.jpg" tabindex="-1"><source src="media/rabbit-entrance.webm" type="video/webm"><source src="media/rabbit-entrance.mp4" type="video/mp4"></video>
+      <svg class="proom" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="rpwall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#183A21"/><stop offset=".72" stop-color="#1A3F24"/><stop offset="1" stop-color="#1A3F24" stop-opacity="0"/></linearGradient></defs>
+        <rect x="0" y="0" width="1080" height="600" fill="url(#rpwall)"/>
+        <path class="ln" d="M-20 1760 v-46 a26 26 0 0 1 52 0 v46 M58 1760 v-46 a26 26 0 0 1 52 0 v46 M136 1760 v-46 a26 26 0 0 1 52 0 v46 M214 1760 v-46 a26 26 0 0 1 52 0 v46 M292 1760 v-46 a26 26 0 0 1 52 0 v46 M370 1760 v-46 a26 26 0 0 1 52 0 v46 M448 1760 v-46 a26 26 0 0 1 52 0 v46 M526 1760 v-46 a26 26 0 0 1 52 0 v46 M604 1760 v-46 a26 26 0 0 1 52 0 v46 M682 1760 v-46 a26 26 0 0 1 52 0 v46 M760 1760 v-46 a26 26 0 0 1 52 0 v46 M838 1760 v-46 a26 26 0 0 1 52 0 v46 M916 1760 v-46 a26 26 0 0 1 52 0 v46 M994 1760 v-46 a26 26 0 0 1 52 0 v46 M1072 1760 v-46 a26 26 0 0 1 52 0 v46 M-60 1890 v-50 a30 30 0 0 1 60 0 v50 M26 1890 v-50 a30 30 0 0 1 60 0 v50 M112 1890 v-50 a30 30 0 0 1 60 0 v50 M198 1890 v-50 a30 30 0 0 1 60 0 v50 M284 1890 v-50 a30 30 0 0 1 60 0 v50 M370 1890 v-50 a30 30 0 0 1 60 0 v50 M456 1890 v-50 a30 30 0 0 1 60 0 v50 M542 1890 v-50 a30 30 0 0 1 60 0 v50 M628 1890 v-50 a30 30 0 0 1 60 0 v50 M714 1890 v-50 a30 30 0 0 1 60 0 v50 M800 1890 v-50 a30 30 0 0 1 60 0 v50 M886 1890 v-50 a30 30 0 0 1 60 0 v50 M972 1890 v-50 a30 30 0 0 1 60 0 v50 M1058 1890 v-50 a30 30 0 0 1 60 0 v50" style="opacity:.7"/></svg>
+      <img class="pcvs" src="media/rabbit-entrance-hand.png" alt=""><div class="pboard"><div class="pslides" id="rplist"><div class="psl"><svg class="pdr" viewBox="0 0 360 236" aria-hidden="true"><g class="bk"><path class="nf" d="M0 216 H360"/><rect class="f1" x="262" y="30" width="72" height="60" rx="1"/><path class="nf" d="M298.0 30 v60 M262 60.0 h72"/><rect class="f2" x="259" y="90" width="78" height="4" rx="1"/><path class="f2" d="M254 26 q9 34 0 72 h10 q-5 -36 0 -72 z M342 26 q-9 34 0 72 h-10 q5 -36 0 -72 z"/><circle class="f1" cx="54" cy="52" r="17"/><path class="nf" d="M54 52 v-10 M54 52 l8 4"/></g><rect class="gnd" x="0" y="228" width="360" height="8"/><path class="nf" d="M0 228 H360"/><rect class="f2" x="22" y="178" width="64" height="50" rx="3"/><path class="nf" d="M22 188.0 h64"/><rect class="tape" x="48.9" y="178" width="10.2" height="10.0"/><rect class="f1" x="162" y="34" width="36" height="40" rx="6"/><path class="nf" d="M198 44 q15 2 13 15 q-2 10 -13 10"/><path class="nf dash" d="M170 86 v20 M190 86 v20"/><path class="nf" d="M122 134 l12 -16 h92 l12 16"/><path class="f1" d="M112 134 l-26 -28 h46 l12 28 z"/><path class="f1" d="M248 134 l26 -28 h-46 l-12 28 z"/><rect class="f2" x="112" y="134" width="136" height="94" rx="3"/><rect class="f1" x="138.5" y="167.8" width="83" height="23" rx="2"/><text class="t18" x="180.0" y="186.8" text-anchor="middle">KIT-01</text><circle class="f2" cx="308" cy="210" r="18"/><circle class="f1" cx="308" cy="210" r="8"/><circle class="pt" cx="180" cy="54" r=".5"/></svg><p class="pwd">Pack it</p></div><div class="psl"><svg class="pdr" viewBox="0 0 360 236" aria-hidden="true"><g class="bk"><path class="nf" d="M0 216 H360"/><rect class="f1" x="24" y="30" width="72" height="60" rx="1"/><path class="nf" d="M60.0 30 v60 M24 60.0 h72"/><rect class="f2" x="21" y="90" width="78" height="4" rx="1"/><rect class="f2" x="24" y="30" width="72" height="26" rx="1"/><path class="nf" d="M24 38 h72 M24 46 h72 M60 56 v8"/></g><rect class="gnd" x="0" y="228" width="360" height="8"/><path class="nf" d="M0 228 H360"/><rect class="f2" x="148" y="26" width="40" height="14" rx="4"/><rect class="f2" x="112" y="36" width="136" height="88" rx="14"/><circle class="f1" cx="180" cy="80" r="31"/><circle class="f3" cx="180" cy="80" r="17"/><circle class="f1" cx="180" cy="80" r="6"/><rect class="tape" x="216" y="46" width="18" height="11" rx="2"/><path class="nf" d="M256 32 l11 -9 M260 48 h14 M256 64 l11 8"/><path class="nf dash" d="M160 114 L132 160 M200 114 L228 160"/><path class="nf" d="M134 170 l12 -16 h68 l12 16"/><path class="f1" d="M124 170 l-26 -28 h46 l12 28 z"/><path class="f1" d="M236 170 l26 -28 h-46 l-12 28 z"/><rect class="f2" x="124" y="170" width="112" height="58" rx="3"/><rect class="f1" x="138.5" y="190.9" width="83" height="23" rx="2"/><text class="t18" x="180.0" y="209.9" text-anchor="middle">BED-02</text><circle class="pt" cx="180" cy="80" r=".5"/></svg><p class="pwd">Snap it</p></div><div class="psl"><svg class="pdr" viewBox="0 0 360 236" aria-hidden="true"><g class="bk"><path class="nf" d="M0 216 H360"/><rect class="f1" x="26" y="30" width="72" height="60" rx="1"/><path class="nf" d="M62.0 30 v60 M26 60.0 h72"/><rect class="f2" x="23" y="90" width="78" height="4" rx="1"/><path class="f2" d="M18 26 q9 34 0 72 h10 q-5 -36 0 -72 z M106 26 q-9 34 0 72 h-10 q5 -36 0 -72 z"/><rect class="f1" x="280" y="32" width="50" height="40" rx="2"/><path class="nf" d="M292 64 v-12 l13 -10 l13 10 v12 z"/></g><rect class="gnd" x="0" y="228" width="360" height="8"/><path class="nf" d="M0 228 H360"/><rect class="f2" x="18" y="164" width="98" height="64" rx="3"/><path class="nf" d="M18 176.8 h98"/><rect class="tape" x="59.2" y="164" width="15.7" height="12.8"/><rect class="f1" x="33.5" y="192.2" width="67" height="19" rx="2"/><text class="t14" x="67.0" y="207.2" text-anchor="middle">LIV-01</text><rect class="f2" x="264" y="174" width="80" height="54" rx="3"/><path class="nf" d="M264 184.8 h80"/><rect class="tape" x="297.6" y="174" width="12.8" height="10.8"/><rect class="f1" x="284.5" y="197.8" width="39" height="19" rx="2"/><text class="t14" x="304.0" y="212.8" text-anchor="middle">BED</text><rect class="f2" x="276" y="138" width="56" height="36" rx="3"/><path class="nf" d="M276 145.2 h56"/><rect class="tape" x="299.5" y="138" width="9.0" height="7.2"/><rect class="f2" x="132" y="128" width="116" height="100" rx="3"/><path class="nf" d="M132 148.0 h116"/><rect class="tape" x="180.7" y="128" width="18.6" height="20.0"/><rect class="f1" x="156.5" y="172.0" width="67" height="19" rx="2"/><text class="t14" x="190.0" y="187.0" text-anchor="middle">KIT-03</text><circle class="nf" cx="190" cy="181" r="44"/><circle class="nf" cx="190" cy="181" r="38"/><path class="f2" d="M219 148 L249 118 L259 128 L229 158 Z"/><circle class="tape" cx="190" cy="102" r="14"/><path class="nf" d="M183.5 102 l5 5.5 l9 -11"/><circle class="pt" cx="190" cy="102" r=".5"/></svg><p class="pwd">Find it</p></div></div></div><svg class="pstk" viewBox="0 0 1080 1920" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="rpeng" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E2622"/><stop offset=".45" stop-color="#46524B"/><stop offset=".7" stop-color="#6A776F"/><stop offset="1" stop-color="#2C3530"/></linearGradient><radialGradient id="dotg"><stop offset="0" stop-color="#FF3B30" stop-opacity=".55"/><stop offset="1" stop-color="#FF3B30" stop-opacity="0"/></radialGradient></defs><g id="rppen"><rect x="-30" y="-6.5" width="92" height="13" rx="6.5" fill="url(#rpeng)"/><rect x="54" y="-6.5" width="8" height="13" rx="3" fill="#C9302C"/></g><image href="media/rabbit-entrance-paw.png" x="330" y="985" width="230" height="240"/><g id="rpdot"><circle r="18" fill="url(#dotg)"/><circle r="6.5" fill="#FF3B30"/><circle r="2.6" fill="#FFE3E0"/></g></svg>
+      </div>
+      <figcaption class="ai">AI-made film</figcaption>
+    </figure>
+    <h1 id="fo-h"><span class="g">Pack it.</span> <span class="nw">Snap it.</span> <span class="nw">Find it.</span></h1><!-- owner, 1 Dec 2026: the scam headline comes off the site; the rabbit's line leads -->
     <p class="sub">Photograph what goes in each box, then type or say what you need, and it shows you the box.</p>
+    <p class="sub">The moving app I wish I'd had: a few minutes per box now, calm all the way through the move.</p><!-- owner, 9 Dec 2026: "I wish I'd known is the best approach" (MESSAGING.md) -->
     <div class="three">
       <a class="btn go" href="app/start/?begin">Pack my first box</a>
       <a class="btn soft" href="quote-check/">Check my quote</a>
       <a class="btn soft" href="mover-check/">Check my mover</a>
-      <a class="btn soft alt" href="storage-inventory/">Already moved, or storing things? Find anything without opening a box</a>
+      <a class="btn soft alt" href="storage-inventory/">Storing things? Find anything without opening a box</a>
     </div>
     <div class="peace"><!-- owner, 26 Nov 2026: "Protects your money, your things and your peace of mind" (panel 4.6 of 5) -->
       <p>Every box is a photo you can search, so you know where the tree stand, the winter boots and the gravy boat are the moment you need them.</p>
-      <p class="one">Every part of your move in one place.</p>
+      <p>What size truck do you need? What size storage unit? Is this quote missing something? Find out before you pay, not after. The tools pay for the app, again and again.</p><!-- owner, 9 Dec 2026 -->
+      <p class="one">Everything for your move, under one roof. Made by consumers, for consumers.</p>
     </div>
-    <p class="ctanote">The tools are free. Try the app with your first three boxes, then $9.99 a month. <a href="price.html#app">Already know you want it? Make it yours</a></p>
+    <p class="ctanote">Try it with your first three boxes, then $9.99 a month. The moving tools on this site are always free. <a href="price.html#app">Already know you want it? Make it yours</a></p>
     <div class="founder">
       <!-- owner, 26 Nov 2026: the app at the center; real examples, not a life story -->
-      <p>On Thanksgiving, the app finds the salt: KIT-06, under three boxes. Built from a real move.</p>
+      <p>In December, the app finds the tree stand: HOL-02, behind the bikes. Built from a real move.</p><!-- owner, 4 Dec 2026: seasonal; change it with the season -->
       <p class="sig">Made by someone who was moving, not by a moving company. We don't sell your number, we don't take a cut from movers, and your list stays on your phone.</p>
     </div>
     <nav class="routes" aria-label="More from The Packed Rabbit"><a href="tools/">All the free tools</a><a href="answers/">What I wish I'd known</a><a href="storage-inventory/">Storing things, not moving</a><a href="business/">For businesses</a><a href="videos/">Watch the rabbit</a></nav>
     <p class="cost">$9.99 a month after your first three boxes. Cancel anytime: everything you entered stays on your phone to look at and search, and nothing is deleted. Start again and everything opens as it was.</p>
-    <p class="fine">It works in any phone's browser today, with no account, and you pay us directly. The Android app is in testing on Google Play, where Google handles payment; the iPhone app is on its way. Back it up to a file anytime, membership or not, and bring it back on a new phone.</p>
+    <p class="fine">It works in any phone's browser today, with no download and no account, and you pay us directly. Android and iPhone apps are coming. Back it up to a file anytime, membership or not, and bring it back on a new phone.</p>
   </div>
 </div></section>
 
+<script>/* owner, 4 Dec 2026: the rabbit's entrance plays once, muted. Owner, 5 Dec: the easel as the app's own opening had it (start-src/index.html, "the professor"):
+   the walk-in plays at 1.25x and holds at 7.5 s, pointing at the board; then Pack it, Snap it, Find it, one drawing at a time, his red laser dot on each.
+   The board sits on the canvas by a homography from its own box to the canvas's corners in the film: 106,934 / 481,910 / 508,1399 / 162,1448. */
+(function(){
+  var P=document.querySelector('.rab'), V=document.getElementById('rabv'); if(!P||!V) return;
+  if(!matchMedia('(max-width:760px)').matches) return;
+  var RM=false; try{ RM=matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(e){}
+  var W=P.querySelector('.pin'), bd=P.querySelector('.pboard'), items=[].slice.call(P.querySelectorAll('.psl')), T=[];
+  function later(f,ms){ T.push(setTimeout(f,ms)); }
+  var BQ=[[106,934],[481,910],[508,1399],[162,1448]], BW=375, BH=514;
+  function fit(){ var k=W.getBoundingClientRect().width/1080;
+    var q=BQ.map(function(c){ return [c[0]*k,c[1]*k]; }), w=BW*k, h0=BH*k;
+    var x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
+    var dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
+    var g=(sx*dy2-dx2*sy)/den, h=(dx1*sy-sx*dy1)/den, a=x1-x0+g*x1, b=x3-x0+h*x3, d=y1-y0+g*y1, e=y3-y0+h*y3;
+    a/=w; d/=w; g/=w; b/=h0; e/=h0; h/=h0;
+    bd.style.width=w+'px'; bd.style.height=h0+'px';
+    bd.style.transform='matrix3d('+[a,d,0,g, b,e,0,h, 0,0,1,0, x0,y0,0,1].join(',')+')'; }
+  function proj(u,v){ var q=BQ,x0=q[0][0],y0=q[0][1],x1=q[1][0],y1=q[1][1],x2=q[2][0],y2=q[2][1],x3=q[3][0],y3=q[3][1];
+    var dx1=x1-x2,dx2=x3-x2,dy1=y1-y2,dy2=y3-y2,sx=x0-x1+x2-x3,sy=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
+    var g=(sx*dy2-dx2*sy)/den, h=(dx1*sy-sx*dy1)/den, a=x1-x0+g*x1, b=x3-x0+h*x3, d=y1-y0+g*y1, e=y3-y0+h*y3, w=g*u+h*v+1;
+    return [(a*u+b*v+x0)/w,(d*u+e*v+y0)/w]; }
+  var SV=P.querySelector('.pstk'), pen=SV&&SV.querySelector('#rppen'), dot=SV&&SV.querySelector('#rpdot'), GX=504.4, GY=1191.8, raf=0, SPOTS=null, cur={x:330,y:1060};
+  function aimAt(q){ if(!pen) return; pen.setAttribute('transform','translate('+GX+' '+GY+') rotate('+(Math.atan2(q.y-GY,q.x-GX)*180/Math.PI).toFixed(2)+')');
+    if(dot) dot.setAttribute('transform','translate('+q.x.toFixed(1)+' '+q.y.toFixed(1)+')'); }
+  function moveTo(to,ms){ cancelAnimationFrame(raf); var fr={x:cur.x,y:cur.y}, t0=performance.now();
+    if(RM||!ms){ cur=to; aimAt(cur); return; }
+    raf=requestAnimationFrame(function step(now){ var x=Math.min(1,(now-t0)/ms), e=x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+      cur={x:fr.x+(to.x-fr.x)*e, y:fr.y+(to.y-fr.y)*e}; aimAt(cur); if(x<1) raf=requestAnimationFrame(step); }); }
+  function spots(){ var w=bd.offsetWidth, h=bd.offsetHeight, keep=bd.style.transform; bd.style.transform='none'; var br=bd.getBoundingClientRect();
+    var out=items.map(function(sl){ var r=sl.querySelector('.pt').getBoundingClientRect(); var p=proj((r.left+r.width/2-br.left)/w,(r.top+r.height/2-br.top)/h); return {x:p[0],y:p[1]}; });
+    bd.style.transform=keep; return out; }
+  function fitList(){ items.forEach(function(sl){ var w=sl.querySelector('.pwd'); if(!w) return; w.style.fontSize='';
+    if(w.scrollWidth>w.clientWidth) w.style.fontSize=(16.5*w.clientWidth/w.scrollWidth).toFixed(3)+'cqw'; }); }
+  function ask(i){ if(!SPOTS) SPOTS=spots(); if(dot){ moveTo(SPOTS[i],dot.classList.contains('on')?480:0); dot.classList.add('on'); }
+    items.forEach(function(sl,k){ sl.classList.toggle('now',k===i); });
+    if(!RM&&i<items.length-1) later(function(){ ask(i+1); },1700); }
+  fit(); aimAt(cur); addEventListener('resize',function(){ fit(); SPOTS=null; });
+  if(window.ResizeObserver) new ResizeObserver(function(){ fit(); SPOTS=null; }).observe(W);
+  /* a still for reduced motion: him at the board, the last drawing up */
+  if(RM){ var img=document.createElement('img'); img.className='pst'; img.src='media/rabbit-entrance-board.jpg'; img.alt=''; V.replaceWith(img);
+    fitList(); P.classList.add('lit'); ask(items.length-1); return; }
+  var held=false, rvfc=('requestVideoFrameCallback' in HTMLVideoElement.prototype);
+  function hold(){ if(held) return; held=true; V.pause(); later(function(){ fit(); fitList(); P.classList.add('lit'); later(function(){ ask(0); },400); },150); }
+  V.addEventListener('timeupdate',function(){ if(!rvfc&&V.currentTime>=7.45) hold(); });
+  V.addEventListener('ended',hold);
+  if(rvfc) V.requestVideoFrameCallback(function cb(now,md){ if(held) return; if(md.mediaTime>=7.49){ hold(); return; } V.requestVideoFrameCallback(cb); });
+  V.preload='auto'; try{ V.defaultPlaybackRate=1.25; V.playbackRate=1.25; }catch(e){}
+  var p=V.play(); if(p&&p.catch) p.catch(function(){ V.currentTime=7.49; hold(); });
+})();</script>
 </main>
 
 <button class="peek" type="button" onclick="document.getElementById('last').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Try it with your first three boxes. Then $9.99 a month.<span class="vh"> Contact and links below.</span></span></button>
