@@ -554,7 +554,8 @@ textarea.i { min-height: 110px; line-height: 1.5; }
    nothing can push the page sideways. */
 input, select, textarea { font-size: max(16px, 1em) !important; }
 input.i, select.i, textarea.i { font-size: max(16px, calc(1rem * var(--s))) !important; }
-html, body { overflow-x: clip; }
+/* 15 Dec 2026 (owner: "it won't scroll" on iPhone): the sideways clip sits on the app, not on the page itself. On the page root, iPhone Safari stopped every screen from scrolling up and down. */
+.app { overflow-x: clip; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
 .energy { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
