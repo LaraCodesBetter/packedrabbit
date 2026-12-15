@@ -32,7 +32,8 @@
   html, body {
     margin: 0; padding: 0; background: #F2F3F1;
     -webkit-font-smoothing: antialiased;
-    overscroll-behavior-y: none;
+    /* 15 Dec 2026 (owner: "still not scrolling", every screen, iPhone): no overscroll-behavior on html or body. Recent
+       iPhone Safari stops the whole page scrolling when it is set on the page root, not only the bounce. */
   }
   @media (prefers-color-scheme: dark) { html, body { background: #0B0D11; } }
   #root { min-height: 100dvh; }
