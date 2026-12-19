@@ -509,8 +509,8 @@ html.embed h1{font-size:clamp(1.5rem,5vw,2.1rem) !important; margin-top:4px !imp
 /* ===== Green and white, light through the trees (owner, 1-2 Nov 2026) =====
    One family of greens on white, like sun through leaves. Nothing flat:
    buttons and bands shade from lit to deep. Overrides the navy-and-tape set above. */
-@font-face{font-family:"Atkinson Next";src:url(fonts/atkinson-next.woff) format("woff");font-weight:200 800;font-display:swap}
-@font-face{font-family:"Atkinson Mono";src:url(fonts/atkinson-mono.woff) format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Atkinson Next";src:url(fonts/atkinson-next.woff2) format("woff2"),url(fonts/atkinson-next.woff) format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Atkinson Mono";src:url(fonts/atkinson-mono.woff2) format("woff2"),url(fonts/atkinson-mono.woff) format("woff");font-weight:200 800;font-display:swap}
 :root{
   --navy:#1C3224; --navy2:#23673C; --tape:#EADFC9; --tape-ink:#14281B;
   --blue:#23673C; --green:#23673C; --ok:#23673C;
@@ -633,8 +633,8 @@ div.door em{color:var(--green); margin-top:6px}
 /* prices: the font's zero is slashed, which reads like an "8" or a "0" crossed out
    in "$0" and "$179". These two tiny files carry only a plain zero; every other
    character still comes from Atkinson Next. Box codes keep the slashed zero. */
-@font-face{font-family:"PR Price Zero";src:url(fonts/price-zero-700.woff) format("woff");font-weight:200 749;unicode-range:U+0030;font-display:swap}
-@font-face{font-family:"PR Price Zero";src:url(fonts/price-zero-800.woff) format("woff");font-weight:750 900;unicode-range:U+0030;font-display:swap}
+@font-face{font-family:"PR Price Zero";src:url(fonts/price-zero-700.woff2) format("woff2"),url(fonts/price-zero-700.woff) format("woff");font-weight:200 749;unicode-range:U+0030;font-display:swap}
+@font-face{font-family:"PR Price Zero";src:url(fonts/price-zero-800.woff2) format("woff2"),url(fonts/price-zero-800.woff) format("woff");font-weight:750 900;unicode-range:U+0030;font-display:swap}
 :root{--price-font:"PR Price Zero","Atkinson Next",system-ui,-apple-system,"Segoe UI",sans-serif;
   --chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 5l7 7-7 7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
 .price .amt,table.plain td.n,.fact b,.rc .amt,.ol-out .ol-days{font-family:var(--price-font); font-variant-numeric:lining-nums}

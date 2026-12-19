@@ -21,6 +21,26 @@
   Content-Type: application/json
   Cache-Control: public, max-age=3600
 
+# panel 5, 18 Dec 2026 (search, speed): fonts and pictures change rarely, so browsers keep them a while instead of asking
+# again on every page. A font is kept a year: if one ever changes, it gets a new file name.
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/img/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/media/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/video/*
+  Cache-Control: public, max-age=2592000, stale-while-revalidate=604800
+
+/cards/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
+
+/tips/:slug/card.jpg
+  Cache-Control: public, max-age=604800, stale-while-revalidate=604800
+
 # It never loads anything from anywhere else, so say so.
 /*
   X-Content-Type-Options: nosniff

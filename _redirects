@@ -6,5 +6,28 @@
 /tips/swipe-a-box-to-the-side-to-tick-it-packed/* /tips/swipe-a-box-to-the-side-to-mark-it-packed/:splat 301
 /tips/the-scan-code-holds-only-the-box-number-so-a /tips/the-scan-code-holds-only-the-box-number-the-label/ 301
 /tips/the-scan-code-holds-only-the-box-number-so-a/* /tips/the-scan-code-holds-only-the-box-number-the-label/:splat 301
+/tips/everything-stays-on-this-phone-theres-no-account-and-nothing /tips/theres-no-account-and-your-boxes-photos-and-lists-are/ 301
+/tips/everything-stays-on-this-phone-theres-no-account-and-nothing/* /tips/theres-no-account-and-your-boxes-photos-and-lists-are/:splat 301
 /homes /answers/ 302
 /homes.html /answers/ 302
+
+# tips that joined another (make-tips.py)
+/tips/swipe-a-box-to-the-side-to-check-it-off/ /tips/swipe-a-box-to-the-side-to-mark-it-packed/ 301
+/tips/swipe-a-box-to-the-side-to-check-it-off /tips/swipe-a-box-to-the-side-to-mark-it-packed/ 301
+/tips/photograph-the-inside-before-you-seal-it-that-one-photo/ /tips/photograph-the-inside-of-a-box-before-you-tape-it/ 301
+/tips/photograph-the-inside-before-you-seal-it-that-one-photo /tips/photograph-the-inside-of-a-box-before-you-tape-it/ 301
+/tips/on-a-move-between-states-you-have-at-least-9/ /tips/on-a-move-between-states-you-have-9-months-from/ 301
+/tips/on-a-move-between-states-you-have-at-least-9 /tips/on-a-move-between-states-you-have-9-months-from/ 301
+/tips/search-covers-your-boxes-whats-inside-them-and-every-part/ /tips/search-finds-whats-inside-a-box-say-kettle-and-you/ 301
+/tips/search-covers-your-boxes-whats-inside-them-and-every-part /tips/search-finds-whats-inside-a-box-say-kettle-and-you/ 301
+/tips/search-finds-whats-inside-boxes-not-just-box-numbers-tap/ /tips/search-finds-whats-inside-a-box-say-kettle-and-you/ 301
+/tips/search-finds-whats-inside-boxes-not-just-box-numbers-tap /tips/search-finds-whats-inside-a-box-say-kettle-and-you/ 301
+/tips/the-scan-code-holds-only-the-box-number-the-label/ /tips/the-square-code-on-the-label-holds-only-the-box/ 301
+/tips/the-scan-code-holds-only-the-box-number-the-label /tips/the-square-code-on-the-label-holds-only-the-box/ 301
+/tips/getting-quotes-gives-each-mover-stars-it-earns-from-facts/ /tips/each-quote-earns-stars-from-facts-you-can-check-and/ 301
+/tips/getting-quotes-gives-each-mover-stars-it-earns-from-facts /tips/each-quote-earns-stars-from-facts-you-can-check-and/ 301
+/tips/heavy-things-go-in-small-boxes-books-in-a-big/ /tips/keep-every-box-under-about-50-pounds-or-under-40/ 301
+/tips/heavy-things-go-in-small-boxes-books-in-a-big /tips/keep-every-box-under-about-50-pounds-or-under-40/ 301
+/tips/boxes-that-ride-with-you-like-open-first-and-medicine/ /tips/stays-with-me-is-everything-that-rides-with-you-not/ 301
+/tips/boxes-that-ride-with-you-like-open-first-and-medicine /tips/stays-with-me-is-everything-that-rides-with-you-not/ 301
+# end of the joined tips
