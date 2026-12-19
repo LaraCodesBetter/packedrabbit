@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-To4LDbO0lpNYl0v2bT+R17RrFLsIR2mZipcd63GfEzk=' 'sha256-rGJTKik9v9M+/x44vUWd6Jw0n/VBa+DycZe/Lt47mOc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https: mailto:; frame-src 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gfukkBiNEF6RVWzgPi6E8G31QjtPCB06XUfqGvGLqks=' 'sha256-To4LDbO0lpNYl0v2bT+R17RrFLsIR2mZipcd63GfEzk=' 'sha256-iE99VkrU5FO843t/TtT1Ni58RjJh/2pQXJnfI8rz69c='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self' https: mailto:; frame-src 'none'" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=yes" />
 <title>The Packed Rabbit App: Find My Box, Find My Stuff</title>
 <meta name="theme-color" content="#F2F3F1" />
-<meta name="description" content="Photograph each box, then type or say what you need and see which box it's in and where it's kept. Moving or storage. No account. Try it with your first three boxes." />
+<meta name="description" content="Photograph each box. Type or say what you need to see which box it's in and where it is. Moving or storage, no account. Try it with your first three boxes." />
 <link rel="canonical" href="https://packedrabbit.com/app/" />
 <meta name="application-name" content="Packed Rabbit" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -17,6 +17,11 @@
 <meta property="og:url" content="https://packedrabbit.com/app/" />
 <meta property="og:image" content="https://packedrabbit.com/img/og-card.png" />
 <meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image:alt" content="Made by someone who was moving, not by a moving company. A line drawing of a house on moving day, its boxes out front with their room codes." />
+<meta property="og:image:alt" content="Made by someone who was moving, not by a moving company. A line drawing of a house on moving day, its boxes out front with their room codes." />
+<meta property="og:locale" content="en_US" />
+<!-- owner, 18 Dec 2026: what this page is, for search engines and AI assistants (a data block, never run) -->
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "@id": "https://packedrabbit.com/app/#webpage", "url": "https://packedrabbit.com/app/", "name": "The Packed Rabbit App: Find My Box, Find My Stuff", "description": "Photograph each box. Type or say what you need to see which box it's in and where it is. Moving or storage, no account. Try it with your first three boxes.", "inLanguage": "en-US", "isPartOf": {"@type": "WebSite", "@id": "https://packedrabbit.com/#site", "name": "The Packed Rabbit", "url": "https://packedrabbit.com/"}, "publisher": {"@type": "Organization", "@id": "https://packedrabbit.com/#org", "name": "The Packed Rabbit", "url": "https://packedrabbit.com/", "email": "hello@packedrabbit.com"}, "mainEntity": {"@type": "WebApplication", "@id": "https://packedrabbit.com/#app", "name": "The Packed Rabbit", "url": "https://packedrabbit.com/app/", "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "Home, moving and storage inventory", "operatingSystem": "Any web browser", "browserRequirements": "Works offline after the first visit. No account.", "inLanguage": "en-US", "offers": {"@type": "Offer", "name": "The full app", "price": "9.99", "priceCurrency": "USD", "description": "Try it with your first three boxes, then $9.99 a month, renewing every month until you cancel. No yearly plan and no set number of payments. Cancel anytime.", "priceSpecification": {"@type": "UnitPriceSpecification", "price": "9.99", "priceCurrency": "USD", "billingDuration": "P1M", "unitText": "month"}}}}</script>
 
 <link rel="manifest" href="./manifest.webmanifest" />
 <link rel="icon" href="./icon.svg" type="image/svg+xml" />
@@ -29,8 +34,18 @@
 <meta name="format-detection" content="telephone=no" />
 
 <style>
+  /* owner, 18 Dec 2026 ("There's a weird little burst of screen jumble as the app opens"). The loading screen
+     followed the phone's dark setting even when the app was set to Bright, so it flashed near-black before the white
+     Welcome, and it stayed on top of the app for up to a third of a second after the app had drawn. It now opens in the
+     look the app was last in (the script below reads it), in the new look's colors, shows its truck only if loading
+     takes a moment, and goes the instant the app draws. */
+  :root { --boot-bg: #FFFFFF; --boot-ink: #1B5E36; --boot-line: #C9D9CE; --boot-text: #33413A; }
+  @media (prefers-color-scheme: dark) { :root { --boot-bg: #132219; --boot-ink: #9FD6B2; --boot-line: #36523F; --boot-text: #C9D6CD; } }
+  html[data-look="day"] { --boot-bg: #FFFFFF; --boot-ink: #1B5E36; --boot-line: #C9D9CE; --boot-text: #33413A; }
+  html[data-look="calm"] { --boot-bg: #F5F7F2; --boot-ink: #1B5E36; --boot-line: #C9D9CE; --boot-text: #33413A; }
+  html[data-look="night"] { --boot-bg: #132219; --boot-ink: #9FD6B2; --boot-line: #36523F; --boot-text: #C9D6CD; }
   html, body {
-    margin: 0; padding: 0; background: #F2F3F1;
+    margin: 0; padding: 0; background: var(--boot-bg);
     -webkit-font-smoothing: antialiased;
   }
   /* Phones and computers other than iPhone and iPad keep the page from bouncing, as before 15 Dec. */
@@ -44,7 +59,6 @@
     html.ios-scroll, html.ios-scroll body { height: auto; overflow: visible; }
     html.ios-scroll #root { position: static; overflow: visible; }
   }
-  @media (prefers-color-scheme: dark) { html, body { background: #0B0D11; } }
   #root { min-height: 100dvh; }
   /* The wait is a truck filling, not a spinner. Inline, because this has to
      draw before any script has loaded. */
@@ -53,18 +67,17 @@
     position: fixed; inset: 0; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 18px;
     font: 400 15px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif;
-    color: #6E7681; text-align: center; padding: 32px;
+    color: var(--boot-text); text-align: center; padding: 32px;
+    opacity: 0; animation: bootin .25s ease .45s forwards;
   }
+  @keyframes bootin { to { opacity: 1; } }
   #boot .brand {
     font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
-    font-weight: 700; color: #07705F;
+    font-weight: 700; color: var(--boot-ink);
   }
-  @media (prefers-color-scheme: dark) { #boot .brand { color: #4FBFA8; } }
   #boot svg { width: 200px; max-width: 62vw; height: auto; }
-  #boot .load { fill: #07705F; }
-  @media (prefers-color-scheme: dark) { #boot .load { fill: #4FBFA8; } }
-  #boot .body { fill: none; stroke: #C9CDC9; stroke-width: 2; }
-  @media (prefers-color-scheme: dark) { #boot .body { stroke: #3A4048; } }
+  #boot .load { fill: var(--boot-ink); }
+  #boot .body { fill: none; stroke: var(--boot-line); stroke-width: 2; }
   #boot .load { transform-origin: 52px 14px; animation: fillup 2.4s cubic-bezier(.4,0,.2,1) infinite; }
   @keyframes fillup {
     0%   { transform: scaleX(0); }
@@ -73,8 +86,12 @@
   }
   @media (prefers-reduced-motion: reduce) {
     #boot .load { animation: none; transform: scaleX(.7); }
+    #boot { animation-duration: .01s; }
   }
 </style>
+<script>
+  try { var look = localStorage.getItem("pr-look"); if (look === "day" || look === "night" || look === "calm") document.documentElement.setAttribute("data-look", look); } catch (e) { /* the phone's own setting, then */ }
+</script>
 </head>
 <body>
 <div id="root"></div>
@@ -145,9 +162,15 @@
 </noscript>
 <script>
   /* 15 Dec 2026: the loading screen goes as soon as the app has drawn, not only after every picture has loaded, so a
-     full-screen layer can never be left behind the app. */
-  (function () { var t = setInterval(function () { var r = document.getElementById("root"), b = document.getElementById("boot");
-    if (!b) { clearInterval(t); return; } if (r && r.childNodes.length) { b.remove(); clearInterval(t); } }, 300); })();
+     full-screen layer can never be left behind the app. 18 Dec 2026: it goes the instant the app draws, before the
+     screen shows that frame, instead of on a check every 300 ms that left it over the app in the meantime. */
+  (function () {
+    var r = document.getElementById("root");
+    function done() { var b = document.getElementById("boot"); if (!b) return true; if (r && r.childNodes.length) { b.remove(); return true; } return false; }
+    if (done()) return;
+    try { var mo = new MutationObserver(function () { if (done()) mo.disconnect(); }); mo.observe(r, { childList: true }); }
+    catch (e) { var t = setInterval(function () { if (done()) clearInterval(t); }, 50); }
+  })();
   window.addEventListener("load", function () {
     setTimeout(function () {
       var b = document.getElementById("boot");
