@@ -2,7 +2,7 @@
    One calm question at a time, a line drawing behind it that inks itself in,
    Back at the foot. The full tool still sits underneath for anyone who wants
    every detail (owner, 7 Nov 2026). */
-@font-face{font-family:"Atkinson Hyperlegible Next";src:url("fonts/atkinson-next.woff") format("woff");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Atkinson Hyperlegible Next";src:url("fonts/atkinson-next.woff2") format("woff2"),url("fonts/atkinson-next.woff") format("woff");font-weight:200 800;font-display:swap}
 :root{
   --wk-screen:#FAFBF8; --wk-ink:#1B5E36; --wk-soft:#1B5E3633; --wk-ground:#F0F3EE;
   --wk-text:#1E2A22; --wk-muted:#33413A; --wk-btn:#2E9358; --wk-btnfg:#fff; --wk-frame:#D5DDD6;
