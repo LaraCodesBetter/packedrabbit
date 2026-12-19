@@ -1,11 +1,11 @@
 # Permanent redirects for pages that moved. Cloudflare Pages reads this file.
-# Tips renamed in v399 (18 Nov 2026); the old copies are still on the live site.
-/tips/swipe-a-box-to-the-side-to-tick-it-off /tips/swipe-a-box-to-the-side-to-check-it-off/ 301
-/tips/swipe-a-box-to-the-side-to-tick-it-off/* /tips/swipe-a-box-to-the-side-to-check-it-off/:splat 301
+# Tips renamed in v399 (18 Nov 2026). Each points straight at the tip it became, with no second hop (19 Dec 2026).
+/tips/swipe-a-box-to-the-side-to-tick-it-off /tips/swipe-a-box-to-the-side-to-mark-it-packed/ 301
+/tips/swipe-a-box-to-the-side-to-tick-it-off/* /tips/swipe-a-box-to-the-side-to-mark-it-packed/:splat 301
 /tips/swipe-a-box-to-the-side-to-tick-it-packed /tips/swipe-a-box-to-the-side-to-mark-it-packed/ 301
 /tips/swipe-a-box-to-the-side-to-tick-it-packed/* /tips/swipe-a-box-to-the-side-to-mark-it-packed/:splat 301
-/tips/the-scan-code-holds-only-the-box-number-so-a /tips/the-scan-code-holds-only-the-box-number-the-label/ 301
-/tips/the-scan-code-holds-only-the-box-number-so-a/* /tips/the-scan-code-holds-only-the-box-number-the-label/:splat 301
+/tips/the-scan-code-holds-only-the-box-number-so-a /tips/the-square-code-on-the-label-holds-only-the-box/ 301
+/tips/the-scan-code-holds-only-the-box-number-so-a/* /tips/the-square-code-on-the-label-holds-only-the-box/:splat 301
 /tips/everything-stays-on-this-phone-theres-no-account-and-nothing /tips/theres-no-account-and-your-boxes-photos-and-lists-are/ 301
 /tips/everything-stays-on-this-phone-theres-no-account-and-nothing/* /tips/theres-no-account-and-your-boxes-photos-and-lists-are/:splat 301
 /homes /answers/ 302

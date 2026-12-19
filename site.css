@@ -673,12 +673,11 @@ div.door em{color:var(--green); margin-top:6px}
 /* Owner, 7 Nov 2026: every tool in the new format. The signature wordmark in the
    header (green on light, cream on dark) and the deep green last page with the
    contact, links and the lead message, the same as the homepage. */
-header.top .brand img.wm{width:150px; height:auto}
-header.top .brand img.wm-d{display:none}
+/* one wordmark file (owner, 19 Dec 2026): img/wordmark.svg is green on light and cream on dark by itself */
+header.top .brand img.wm{width:150px; height:auto; color-scheme:light dark}
 @media (max-width:420px){ header.top .brand img.wm{width:128px; height:auto} }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) header.top .brand img.wm-l{display:none} :root:not([data-theme="light"]) header.top .brand img.wm-d{display:block}}
-:root[data-theme="dark"] header.top .brand img.wm-l{display:none}
-:root[data-theme="dark"] header.top .brand img.wm-d{display:block}
+:root[data-theme="light"] header.top .brand img.wm{color-scheme:light}
+:root[data-theme="dark"] header.top .brand img.wm{color-scheme:dark}
 section.last{display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; gap:22px; padding:64px 24px 48px; margin-top:40px; background:#0D3B22; color:#F2E8D5}
 section.last img{width:190px; height:auto}
 section.last h2{font-size:1.7rem; margin:0; color:#F2E8D5}
