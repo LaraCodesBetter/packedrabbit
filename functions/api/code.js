@@ -6,8 +6,13 @@
 // The app sends the code and a random number it made once on that phone or computer. The registry keeps only a
 // hash of the code (codes/<first 32 hex of its SHA-256>), what kind of code it is, when it was issued, and hashes
 // of the device numbers that opened it, at most three. Nothing about a move, a person or the device itself.
+// A code from a membership paid on this website also keeps that membership's reference number (sub_...), and, once
+// Stripe says the membership has ended, when it ended (stripe-events.js); then this answers "ended" and the app
+// turns read only, with everything still there to look at and search (owner, 19 Dec 2026).
 //
 // POST /api/code  {code, device}            -> {ok:true, kind} or {ok:false, why, ...}
+// POST /api/code  {code, device, check:1}   -> the app's daily look: is the membership still going? It never adds a
+//                                             device (owner, 19 Dec 2026).
 // POST /api/code  {code, device, claim:1}   -> the same, but an older code that this device already had open before
 //                                             30 Nov 2026 is written into the registry the first time it is claimed.
 //                                             Claims close on 31 Dec 2026 (CLAIMS_UNTIL).
@@ -58,6 +63,8 @@ export async function onRequestPost({ request, env }) {
   if (c.ended) return reply({ ok: false, ended: true, why: "This membership has ended. Everything you entered stays on this phone to look at and search." }, 410);
   const devs = Array.isArray(c.devices) ? c.devices : [], max = c.max || MAX_DEVICES;
   if (devs.includes(dh)) return reply({ ok: true, kind: c.kind || "member" });
+  // the app's daily look (owner, 19 Dec 2026) asks only whether the membership is still going: it never takes a device's place
+  if (b.check) return reply({ ok: true, kind: c.kind || "member", checked: true });
   if (devs.length >= max) return reply({ ok: false, full: true, why: "This code is already open on " + max + " phones or computers, as many as one membership covers. If one of them was replaced, write to hello@packedrabbit.com." }, 409);
   devs.push(dh); c.devices = devs; c.last = now;
   await db.prepare("UPDATE docs SET data = ?, updated = ? WHERE path = ?").bind(JSON.stringify(c), now, path).run();
