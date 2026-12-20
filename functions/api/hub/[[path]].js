@@ -319,9 +319,17 @@ async function dripTick(db, max) {
           const html = camp ? designHtml(camp, m) : "";
           res = await mailSend(db, who, { from: m.from || "hello", to: m.to, cc: m.cc || "", subject: m.subject || "", text: m.text || "", replyOf: m.replyOf || "", campaign: m.campaign, batch: m.batch, contact: m.contact || "", ...(html ? { html } : {}) });
         } catch (e) {
-          // the mail service refused or failed: put the draft back and try again next hour
-          await db.prepare("UPDATE docs SET data = json_set(data, '$.gone', 0, '$.dripErr', ?) WHERE path = ?").bind(String(e.message || "error").slice(0, 200), x.path).run();
-          stopped = String(e.message || "error"); break;
+          const why = String(e.message || "error");
+          // owner, 20 Dec 2026 (outreach at 150 a day): a refusal about this one address (on the mail service's
+          // suppression list after a bounce or complaint, or not a real address) skips that draft and the run goes on;
+          // before, it put the draft back and stopped, so one bad address held up the whole batch every hour
+          if (/recipient_suppressed|\b10205\b|invalid[^,]{0,40}(recipient|address)|bounced/i.test(why)) {
+            await db.prepare("UPDATE docs SET data = json_set(data, '$.gone', 0, '$.dripSkip', 1, '$.dripErr', ?) WHERE path = ?").bind(why.slice(0, 200), x.path).run();
+            dp.skipped = (dp.skipped || 0) + 1; continue;
+          }
+          // the mail service itself refused or failed: put the draft back and try again next hour
+          await db.prepare("UPDATE docs SET data = json_set(data, '$.gone', 0, '$.dripErr', ?) WHERE path = ?").bind(why.slice(0, 200), x.path).run();
+          stopped = why; break;
         }
         if (res && res.error) {
           await db.prepare("UPDATE docs SET data = json_set(data, '$.gone', 0, '$.dripSkip', 1, '$.dripErr', ?) WHERE path = ?").bind(res.error, x.path).run();
