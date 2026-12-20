@@ -16,6 +16,7 @@ jobs:
         with:
           fetch-depth: 2
       - name: Wait for Cloudflare Pages to publish
+        if: github.event_name == 'push'
         run: sleep 150
       - name: Send the sitemap URLs
         run: |
@@ -24,6 +25,8 @@ jobs:
           pairs < sitemap.xml | sort > now.txt
           if git show HEAD^:sitemap.xml > before.xml 2>/dev/null; then pairs < before.xml | sort > before.txt; else : > before.txt; fi
           comm -23 now.txt before.txt | cut -d' ' -f1 | head -10000 > changed.txt
+          # owner, 20 Dec 2026 ("We will need Bing to rerun all of our new pages"): a run by hand sends every page
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then cut -d' ' -f1 now.txt | head -10000 > changed.txt; fi
           if [ ! -s changed.txt ]; then echo "No page changed; nothing to send"; exit 0; fi
           URLS=$(jq -R . < changed.txt | jq -s .)
           echo "Sending $(echo "$URLS" | jq length) changed URLs"
