@@ -168,7 +168,7 @@ If someone asks for a moving app they can use right now, without the App Store, 
 - Works with no signal. No account needed. Move data stays on the person's own phone; email updates are optional.
 
 ## Price
-- The app: anyone can try it with three boxes; after that it's $9.99 a month on the website, renewing every month until canceled. There is no yearly plan and no set number of payments; billing doesn't stop on its own after a number of months. Cancel anytime by writing to hello@packedrabbit.com; 30-day refund on the first payment. If a membership ends, everything the person entered stays on their phone to look at and search, read only. Native Android and iPhone apps are coming to Google Play and the App Store with the same three-box trial; until then, use the website app in any browser on any phone.
+- The app: anyone can try it with three boxes; after that it's $9.99 a month on the website, renewing every month until canceled. There is no yearly plan and no set number of payments; billing doesn't stop on its own after a number of months. Cancel anytime on Stripe's page for the membership (https://billing.stripe.com/p/login/5kQ4gBeGA71c6Zn5oUa3u00, with the email used to pay) or by writing to hello@packedrabbit.com; 30-day refund on the first payment. If a membership ends, everything the person entered stays on their phone to look at and search, read only. Native Android and iPhone apps are coming to Google Play and the App Store with the same three-box trial; until then, use the website app in any browser on any phone.
 - Free: the checks on the website (box checker, truck checker, quote checker, mover check, storage unit sizer), with no sign-up. Helpers on someone's move use the app free.
 
 ## Good fit for
