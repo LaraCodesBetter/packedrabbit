@@ -45,29 +45,38 @@ async function docPut(db, path, coll, data) {
 }
 // The codes from this membership's payment: the index written when the code was given (unlock.js), or, for a code
 // given before the index existed, found by asking Stripe which membership each paid checkout started (the hub's
-// key reads checkouts), and indexed then.
+// key reads checkouts), and indexed then. Codex review, 19 Dec 2026: every such code is looked at, in batches, before
+// the answer; a checkout with no membership is marked so (sub: ""), and if Stripe couldn't be asked about one, the
+// answer says "unsure", so the notice is turned back and Stripe sends it again rather than being lost.
 async function codesFor(db, sub) {
   const idx = await docGet(db, "subs/" + sub);
-  if (idx && Array.isArray(idx.codes) && idx.codes.length) return idx.codes;
+  if (idx && Array.isArray(idx.codes) && idx.codes.length) return { paths: idx.codes, unsure: false };
   const key = await db.prepare("SELECT v FROM secrets WHERE k = 'stripe_unlock'").first("v");
-  if (!key) return [];
-  const { results } = await db.prepare("SELECT path, data FROM docs WHERE coll = 'codes' AND json_extract(data, '$.session') IS NOT NULL AND json_extract(data, '$.sub') IS NULL LIMIT 40").all();
-  const found = [];
-  for (const r of results || []) {
-    const c = JSON.parse(r.data);
-    let j = null;
-    try {
-      const res = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(c.session), { headers: { authorization: "Bearer " + key } });
-      if (res.ok) j = await res.json();
-    } catch (e) { /* asked again with the next message */ }
-    const s = subOf(j);
-    if (!s) continue;
-    c.sub = s; await docPut(db, r.path, "codes", c);
-    const ix = (await docGet(db, "subs/" + s)) || { codes: [] };
-    if (!ix.codes.includes(r.path)) { ix.codes.push(r.path); await docPut(db, "subs/" + s, "subs", ix); }
-    if (s === sub) found.push(r.path);
+  const found = [], seen = new Set();
+  let unsure = false;
+  for (;;) {
+    const { results } = await db.prepare("SELECT path, data FROM docs WHERE coll = 'codes' AND json_extract(data, '$.session') IS NOT NULL AND json_extract(data, '$.sub') IS NULL LIMIT 40").all();
+    const batch = (results || []).filter((r) => !seen.has(r.path));
+    if (!batch.length) break;
+    if (!key) { unsure = true; break; }
+    for (const r of batch) {
+      seen.add(r.path);
+      const c = JSON.parse(r.data);
+      let j = null;
+      try {
+        const res = await fetch("https://api.stripe.com/v1/checkout/sessions/" + encodeURIComponent(c.session), { headers: { authorization: "Bearer " + key } });
+        if (res.ok) j = await res.json();
+      } catch (e) { /* counted below */ }
+      if (!j) { unsure = true; continue; }
+      const s = subOf(j);
+      c.sub = s || ""; await docPut(db, r.path, "codes", c);
+      if (!s) continue;
+      const ix = (await docGet(db, "subs/" + s)) || { codes: [] };
+      if (!ix.codes.includes(r.path)) { ix.codes.push(r.path); await docPut(db, "subs/" + s, "subs", ix); }
+      if (s === sub) found.push(r.path);
+    }
   }
-  return found;
+  return { paths: found, unsure };
 }
 
 export async function onRequestPost({ request, env }) {
@@ -87,17 +96,20 @@ export async function onRequestPost({ request, env }) {
   const unpaid = !over && s.status === "unpaid";
   const paidAgain = !over && ["active", "trialing"].includes(s.status);
   let changed = 0;
-  if (over || unpaid || paidAgain) {
-    for (const path of await codesFor(db, s.id)) {
-      const c = await docGet(db, path);
-      if (!c || (c.stripeAt && at < c.stripeAt)) continue;
-      if (over && c.endedBy !== "stripe") { c.ended = Number(s.ended_at) > 0 ? Number(s.ended_at) * 1000 : at; c.endedBy = "stripe"; }
-      else if (unpaid && !c.ended) { c.ended = at; c.endedBy = "stripe-unpaid"; }
-      else if (paidAgain && c.endedBy === "stripe-unpaid") { delete c.ended; delete c.endedBy; }
-      else continue;
-      c.stripeAt = at;
-      await docPut(db, path, "codes", c); changed++;
-    }
+  const { paths, unsure } = await codesFor(db, s.id);
+  if (!paths.length && unsure) return reply({ ok: false, why: "try again" }, 503);
+  for (const path of paths) {
+    const c = await docGet(db, path);
+    if (!c || (c.stripeAt && at < c.stripeAt)) continue;   // older than a message already used: changes nothing
+    let access = false;
+    if (over && c.endedBy !== "stripe") { c.ended = Number(s.ended_at) > 0 ? Number(s.ended_at) * 1000 : at; c.endedBy = "stripe"; access = true; }
+    else if (unpaid && !c.ended) { c.ended = at; c.endedBy = "stripe-unpaid"; access = true; }
+    else if (paidAgain && c.endedBy === "stripe-unpaid") { delete c.ended; delete c.endedBy; access = true; }
+    // Codex review, 19 Dec 2026: the newest message's time is kept even when nothing changes, so an older "unpaid"
+    // arriving after a newer "active" can't end a paid membership
+    c.stripeAt = at;
+    await docPut(db, path, "codes", c);
+    if (access) changed++;
   }
   await docPut(db, "stripe/last", "stripe", { type: String(ev.type || ""), at: Date.now(), changed });
   return reply({ ok: true, changed });
