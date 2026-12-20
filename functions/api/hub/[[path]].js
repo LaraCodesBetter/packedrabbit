@@ -344,7 +344,11 @@ async function dripTick(db, max) {
     }
     dp.lastTick = Date.now(); if (stopped) dp.lastError = stopped;
     await db.prepare("UPDATE docs SET data = ?, updated = ? WHERE path = ?").bind(JSON.stringify(dp), Date.now(), r.path).run();
-    if (stopped || sent >= max) break;
+    if (stopped) break;
+    // this call's share is used up. Say there may be more, so the next call reaches the batches after this one: before
+    // (owner's outreach at 150 a day, 20 Dec), a batch that filled its hour on a call's last email ended the run, and
+    // the batches after it were never reached that hour. A call that finds nothing to send answers more: false.
+    if (sent >= max) { more = true; break; }
   }
   if (cap && cap.perDay && sent) { cap.count = (cap.count || 0) + sent; await db.prepare("UPDATE docs SET data = ?, updated = ? WHERE path = 'meta/drip-cap'").bind(JSON.stringify(cap), Date.now()).run(); }
   return { ok: true, sent, more: more && !stopped && sent < dayLeft, error: stopped || undefined };
